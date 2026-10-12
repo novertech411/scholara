@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Niond Dashboard',
+  description: 'A focused sales performance dashboard for modern teams.',
   generator: 'v0.app',
   icons: {
     icon: [
