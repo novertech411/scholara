@@ -1,0 +1,6 @@
+.detail-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:6px 0 24px}
+.detail-header h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px}
+.detail-header p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.payment-detail .card-heading h3{font-size:18px}
+.payment-detail .card-heading p,.payment-detail .progress-text{font-size:16px;color:var(--muted)}
+.detail-link{margin-top:16px;text-decoration:none}

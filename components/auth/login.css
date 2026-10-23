@@ -1,0 +1,19 @@
+.login-page{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--canvas)}
+.login-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:36px 32px;box-shadow:0 20px 60px #1f302514}
+.login-card .brand{margin:0 0 34px}
+.login-card h1{margin:0;font-size:28px;letter-spacing:-.6px}
+.login-card > p{color:var(--muted);font-size:15px;margin:8px 0 26px}
+.login-form{display:flex;flex-direction:column;gap:18px}
+.login-form label{display:flex;flex-direction:column;gap:7px;font-size:15px;font-weight:700}
+.login-form input{height:48px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:16px;background:#fff;outline:none;width:100%}
+.login-form input:focus{border-color:#9dcc4d;box-shadow:0 0 0 3px #c8f36a55}
+.login-label-row{display:flex;justify-content:space-between;align-items:baseline}
+.login-link{color:#56752e;font-size:14px;text-decoration:none}
+.login-password{position:relative;display:block}
+.login-password input{padding-right:46px}
+.login-password button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.login-password svg{width:18px}
+.login-error{margin:0;color:#a23b2a;font-size:14px}
+.login-submit{width:100%;margin-top:6px}
+.login-footer{color:var(--muted);font-size:13px;text-align:center;margin:24px 0 0}
+@media(max-width:560px){.login-card{padding:26px 20px}}

@@ -1,61 +1,18 @@
-'use client'
+import { LoginForm } from '@/components/auth/login-form'
+import { Brand } from '@/components/layout/brand'
+import { school } from '@/lib/data/school'
+import '@/components/auth/login.css'
 
-import { useMemo, useState } from 'react'
-import { BarChart3, Bell, BookOpen, Building2, ChevronDown, ChevronRight, CircleDollarSign, FileBarChart, FileText, LayoutDashboard, LogOut, Menu, MoreHorizontal, Plus, Receipt, Search, Settings, SlidersHorizontal, Users, WalletCards, X } from 'lucide-react'
-
-type Student = { id: string; name: string; admission: string; className: string; guardian: string; fees: number; paid: number; status: 'Fully Paid' | 'Partially Paid' | 'Unpaid' }
-type Payment = { receipt: string; student: string; admission: string; className: string; amount: number; method: string; date: string; recordedBy: string }
-
-const students: Student[] = [
-  { id: '1', name: 'Amara Okafor', admission: 'NPS/24/001', className: 'JSS 2', guardian: 'Chinedu Okafor', fees: 185000, paid: 185000, status: 'Fully Paid' },
-  { id: '2', name: 'Yusuf Bello', admission: 'NPS/24/014', className: 'Primary 5', guardian: 'Aisha Bello', fees: 145000, paid: 90000, status: 'Partially Paid' },
-  { id: '3', name: 'Chiamaka Eze', admission: 'NPS/24/027', className: 'JSS 1', guardian: 'Ifeanyi Eze', fees: 185000, paid: 0, status: 'Unpaid' },
-  { id: '4', name: 'Daniel Adeyemi', admission: 'NPS/24/031', className: 'Primary 3', guardian: 'Tolu Adeyemi', fees: 125000, paid: 125000, status: 'Fully Paid' },
-  { id: '5', name: 'Zainab Musa', admission: 'NPS/24/044', className: 'JSS 3', guardian: 'Sani Musa', fees: 210000, paid: 150000, status: 'Partially Paid' },
-  { id: '6', name: 'Emeka Nwosu', admission: 'NPS/24/052', className: 'Primary 6', guardian: 'Ngozi Nwosu', fees: 145000, paid: 45000, status: 'Partially Paid' },
-]
-
-const payments: Payment[] = [
-  { receipt: 'NPS-2026-0084', student: 'Amara Okafor', admission: 'NPS/24/001', className: 'JSS 2', amount: 65000, method: 'Bank Transfer', date: '18 Sep 2026', recordedBy: 'Grace A.' },
-  { receipt: 'NPS-2026-0083', student: 'Yusuf Bello', admission: 'NPS/24/014', className: 'Primary 5', amount: 40000, method: 'Bank Deposit', date: '18 Sep 2026', recordedBy: 'Grace A.' },
-  { receipt: 'NPS-2026-0082', student: 'Zainab Musa', admission: 'NPS/24/044', className: 'JSS 3', amount: 75000, method: 'Bank Transfer', date: '17 Sep 2026', recordedBy: 'Amina K.' },
-  { receipt: 'NPS-2026-0081', student: 'Emeka Nwosu', admission: 'NPS/24/052', className: 'Primary 6', amount: 45000, method: 'Bank Deposit', date: '16 Sep 2026', recordedBy: 'Grace A.' },
-]
-
-const nav = [
-  ['Dashboard', LayoutDashboard], ['Students', Users], ['Payments', WalletCards], ['Fee Structure', BookOpen], ['Reports', FileBarChart], ['Settings', Settings],
-] as const
-const naira = (value: number) => `₦${value.toLocaleString('en-NG')}`
-
-export default function Page() {
-  const [active, setActive] = useState('Dashboard')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [session, setSession] = useState('2026/2027')
-  const [term, setTerm] = useState('First Term')
-  const [query, setQuery] = useState('')
-  const [showPayment, setShowPayment] = useState(false)
-  const filtered = useMemo(() => students.filter(s => `${s.name} ${s.admission} ${s.className}`.toLowerCase().includes(query.toLowerCase())), [query])
-  const collected = students.reduce((sum, s) => sum + s.paid, 0)
-  const outstanding = students.reduce((sum, s) => sum + s.fees - s.paid, 0)
-
-  return <main className="app-shell">
-    {menuOpen && <button className="mobile-overlay" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
-    <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
-      <div className="brand"><span className="brand-icon"><Building2 /></span><span>Northbridge<br /><small>Preparatory School</small></span></div>
-      <nav className="nav-list">{nav.map(([label, Icon]) => <button key={label} className={`nav-item ${active === label ? 'active' : ''}`} onClick={() => { setActive(label); setMenuOpen(false) }}><Icon /> <span>{label}</span></button>)}</nav>
-      <div className="sidebar-bottom"><div className="profile"><div className="avatar">GA</div><div><strong>Grace Adebayo</strong><span>School Accountant</span></div><MoreHorizontal /></div><button className="logout"><LogOut /> Sign out</button></div>
-    </aside>
-    <section className="app-content">
-      <header className="topbar"><button className="mobile-menu" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu /></button><div><h1>{active}</h1><p>Manage your school finances with clarity.</p></div><div className="top-actions"><div className="select-wrap"><label>Session</label><select value={session} onChange={e => setSession(e.target.value)}><option>2026/2027</option><option>2025/2026</option></select></div><div className="select-wrap"><label>Term</label><select value={term} onChange={e => setTerm(e.target.value)}><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><button className="icon-button" aria-label="Notifications"><Bell /></button><div className="top-profile"><div className="avatar">GA</div><div><strong>Grace Adebayo</strong><span>Accountant</span></div></div></div></header>
-      {active === 'Dashboard' ? <Dashboard collected={collected} outstanding={outstanding} setShowPayment={setShowPayment} query={query} setQuery={setQuery} /> : <section className="page-section"><div className="page-heading"><div><h2>{active}</h2><p>{active === 'Students' ? 'Manage student records and fee status.' : 'This workspace is ready for your school finance workflow.'}</p></div><button className="primary-button" onClick={() => active === 'Payments' ? setShowPayment(true) : undefined}><Plus /> {active === 'Payments' ? 'Record Payment' : active === 'Students' ? 'Add Student' : 'Create new'}</button></div>{active === 'Students' && <><div className="toolbar"><div className="search-box"><Search /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by name or admission number" /></div><button className="filter-button"><SlidersHorizontal /> Filters</button></div><StudentTable students={filtered} /></>}{active === 'Payments' && <PaymentTable />}{!['Students', 'Payments'].includes(active) && <div className="empty-workspace"><CircleDollarSign /><h3>{active} workspace</h3><p>Configure this area using the same connected school finance records.</p></div>}</section>}
-    </section>
-    {showPayment && <PaymentModal onClose={() => setShowPayment(false)} />}
-  </main>
+export default function LoginPage() {
+  return (
+    <main className="login-page">
+      <section className="login-card">
+        <Brand />
+        <h1>Welcome back</h1>
+        <p>Sign in to manage fees and payments for {school.fullName}.</p>
+        <LoginForm />
+        <p className="login-footer">Demo mode — any email and password will sign you in.</p>
+      </section>
+    </main>
+  )
 }
-
-function Dashboard({ collected, outstanding, setShowPayment, query, setQuery }: { collected: number; outstanding: number; setShowPayment: (v: boolean) => void; query: string; setQuery: (v: string) => void }) { return <div className="dashboard-page"><div className="page-heading"><div><h2>Good morning, Grace</h2><p>Here&apos;s an overview of your school&apos;s finances for First Term.</p></div><div className="heading-actions"><button className="secondary-button" onClick={() => {}}>Add Student</button><button className="primary-button" onClick={() => setShowPayment(true)}><Plus /> Record Payment</button></div></div><div className="dashboard-search"><Search /><input value={query} onChange={e => setQuery(e.target.value)} aria-label="Search for a student" placeholder="Search for a student by name or admission number..." /></div><div className="stat-grid"><Stat icon={<Users />} label="Total Students" value="248" note="12 new this term" tone="lavender" /><Stat icon={<CircleDollarSign />} label="Collected This Term" value={naira(collected)} note="+8.4% from last term" tone="blue" /><Stat icon={<Receipt />} label="Collected Today" value="₦150,000" note="4 payments recorded" tone="mint" /><Stat icon={<WalletCards />} label="Outstanding Fees" value={naira(outstanding)} note="Across 62 students" tone="peach" /><Stat icon={<FileText />} label="Students Fully Paid" value="186" note="75% of all students" tone="lavender" /></div><div className="summary-note">Today: 4 payments received totaling ₦150,000. 62 students still have outstanding fees.</div><div className="dashboard-columns"><div className="left-stack"><section className="card chart-card"><div className="card-heading"><div><h3>Collections over time</h3><p>Daily collections for September 2026</p></div><button className="ghost-button">This month <ChevronDown /></button></div><div className="fake-chart"><div className="y-labels"><span>₦300k</span><span>₦200k</span><span>₦100k</span><span>₦0</span></div><div className="chart-bars">{[42, 58, 38, 72, 55, 84, 64, 48, 76, 92, 62, 78].map((height, i) => <div className="chart-bar-wrap" key={i}><div className="chart-bar" style={{ height: `${height}%` }} /><span>{i + 1}</span></div>)}</div></div></section><section className="card recent-card"><div className="card-heading"><div><h3>Recent payments</h3><p>Latest fee records entered by your team</p></div><button className="link-button">View all payments <ChevronRight /></button></div><PaymentTable compact /></section></div><aside className="right-stack"><section className="card breakdown-card"><div className="card-heading"><div><h3>Fee collection progress</h3><p>{naira(collected)} of ₦42,000,000</p></div><MoreHorizontal /></div><div className="donut-wrap"><div className="donut"><strong>68%</strong><span>collected</span></div><div className="legend"><span><i className="dot paid" />Paid fees <b>68%</b></span><span><i className="dot due" />Outstanding <b>32%</b></span></div></div></section><section className="card outstanding-card"><div className="card-heading"><div><h3>Outstanding fees</h3><p>Students needing follow-up</p></div><button className="link-button">View all</button></div>{students.filter(s => s.paid < s.fees).slice(0, 4).map(s => <div className="outstanding-row" key={s.id}><div className="avatar small">{s.name.split(' ').map(x => x[0]).join('')}</div><div><strong>{s.name}</strong><span>{s.className}</span></div><b>{naira(s.fees - s.paid)}</b></div>)}</section><section className="quick-actions"><h3>Quick actions</h3><button onClick={() => setShowPayment(true)}><Receipt /> Record a payment <ChevronRight /></button><button><Users /> Add a student <ChevronRight /></button><button><BarChart3 /> View reports <ChevronRight /></button></section></aside></div></div> }
-
-function Stat({ icon, label, value, note, tone }: { icon: React.ReactNode; label: string; value: string; note: string; tone: string }) { return <article className={`stat ${tone}`}><div className="stat-label"><span>{icon}</span>{label}</div><strong>{value}</strong><p>{note}</p></article> }
-function PaymentTable({ compact = false }: { compact?: boolean }) { return <div className="data-table-wrap"><table><thead><tr><th>Receipt number</th><th>Student</th><th>Class</th><th>Amount</th><th>Method</th><th>Date</th>{!compact && <th>Recorded by</th>}<th /></tr></thead><tbody>{payments.map(p => <tr key={p.receipt}><td><strong>{p.receipt}</strong></td><td><div className="student-cell"><div className="avatar small">{p.student.split(' ').map(x => x[0]).join('')}</div><span>{p.student}<small>{p.admission}</small></span></div></td><td>{p.className}</td><td><strong>{naira(p.amount)}</strong></td><td><span className="method"><i />{p.method}</span></td><td>{p.date}</td>{!compact && <td>{p.recordedBy}</td>}<td><button className="view-button">View</button></td></tr>)}</tbody></table></div> }
-function StudentTable({ students }: { students: Student[] }) { return <div className="card data-table-wrap"><table><thead><tr><th>Student</th><th>Admission number</th><th>Class</th><th>Guardian</th><th>Total fees</th><th>Paid</th><th>Outstanding</th><th>Status</th><th /></tr></thead><tbody>{students.map(s => <tr key={s.id}><td><div className="student-cell"><div className="avatar small">{s.name.split(' ').map(x => x[0]).join('')}</div><span><strong>{s.name}</strong><small>{s.admission}</small></span></div></td><td>{s.admission}</td><td>{s.className}</td><td>{s.guardian}</td><td>{naira(s.fees)}</td><td>{naira(s.paid)}</td><td><strong>{naira(s.fees - s.paid)}</strong></td><td><span className={`status ${s.status.toLowerCase().replace(' ', '-')}`}>{s.status}</span></td><td><button className="view-button">View</button></td></tr>)}</tbody></table></div> }
-function PaymentModal({ onClose }: { onClose: () => void }) { return <div className="modal-backdrop"><section className="modal"><div className="modal-header"><div><span className="eyebrow">Manual record · Demo mode</span><h2>Record a payment</h2><p>Enter a school fee payment received by bank transfer or deposit.</p></div><button className="close-button" onClick={onClose}><X /></button></div><div className="stepper"><span className="current">1 <small>Find student</small></span><i /><span>2 <small>Payment details</small></span><i /><span>3 <small>Confirm</small></span></div><label>Student</label><div className="modal-select"><Search /><span>Select a student by name or admission number</span><ChevronDown /></div><div className="student-review"><div className="avatar">AO</div><div><strong>Amara Okafor</strong><span>NPS/24/001 · JSS 2</span></div><b>Outstanding: ₦0</b></div><div className="form-grid"><label>Amount received<input placeholder="e.g. 65,000" /></label><label>Payment method<select><option>Bank Transfer</option><option>Bank Deposit</option></select></label><label>Payment date<input type="date" defaultValue="2026-09-18" /></label><label>Transaction reference<input placeholder="Optional bank reference" /></label></div><div className="modal-footer"><button className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" onClick={onClose}>Continue <ChevronRight /></button></div></section></div>}
