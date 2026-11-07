@@ -1,5 +1,6 @@
 import { currentUser, school } from '@/lib/data/school'
 import { formatDate, ngn, todayIso } from '@/lib/format'
+import type { GroupReceipt } from '@/lib/groups/types'
 import type { Payment, StudentRecord } from '@/lib/types'
 
 /*
@@ -22,7 +23,7 @@ function saveBlob(blob: Blob, filename: string) {
 
 const safeFilePart = (value: string) => value.replace(/[^\w-]+/g, '-')
 
-async function newDocument(title: string) {
+async function newDocument(title: string, generatedBy = currentUser.name) {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const width = doc.internal.pageSize.getWidth()
@@ -47,7 +48,7 @@ async function newDocument(title: string) {
   const footer = () => {
     const height = doc.internal.pageSize.getHeight()
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...muted)
-    doc.text(`Generated ${formatDate(todayIso())} by ${currentUser.name}. This is a computer-generated document.`, 48, height - 32)
+    doc.text(`Generated ${formatDate(todayIso())} by ${generatedBy}. This is a computer-generated document.`, 48, height - 32)
   }
 
   return { doc, autoTable, width, fields, footer }
@@ -127,6 +128,43 @@ export async function downloadPaymentHistoryPdf(student: StudentRecord, payments
   }
 
   doc.save(`Payment-history-${safeFilePart(student.admission)}-${from}-to-${to}.pdf`)
+}
+
+export async function downloadGroupReceiptPdf(receipt: GroupReceipt) {
+  const { doc, autoTable, width, fields, footer } = await newDocument('Group Payment Receipt', receipt.recordedBy)
+
+  doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(...muted).text('Total amount paid', 48, 124)
+  doc.setFont('helvetica', 'bold').setFontSize(26).setTextColor(...ink).text(ngn(receipt.total), 48, 154)
+  doc.setFontSize(11).text(receipt.reference, width - 48, 124, { align: 'right' })
+  doc.setFont('helvetica', 'normal').setTextColor(...muted).text(formatDate(receipt.date), width - 48, 142, { align: 'right' })
+
+  const y = fields(
+    [
+      ['Group', receipt.groupName],
+      ['Payment date', formatDate(receipt.date)],
+      ['Payment method', receipt.method],
+      ['Reference number', receipt.reference],
+      ...(receipt.transactionReference ? [['Bank reference', receipt.transactionReference] as [string, string]] : []),
+      ['Session / term', `${receipt.term}, ${receipt.session}`],
+    ],
+    196,
+  )
+
+  autoTable(doc, {
+    startY: y + 8,
+    margin: { left: 48, right: 48 },
+    head: [['Student', 'Class', 'Amount allocated', 'Balance before', 'Balance after']],
+    body: receipt.allocations.map(a => [a.name, a.className ?? '-', ngn(a.amount), ngn(a.balanceBefore), ngn(a.balanceAfter)]),
+    foot: [['Total amount paid', '', { content: ngn(receipt.total), styles: { halign: 'right' } }, '', '']],
+    styles: { font: 'helvetica', fontSize: 10, cellPadding: 7, textColor: ink },
+    headStyles: { fillColor: [240, 244, 242], textColor: muted, fontStyle: 'bold' },
+    footStyles: { fillColor: [243, 248, 232], textColor: ink, fontStyle: 'bold' },
+    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+    didDrawPage: footer,
+  })
+
+  doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...ink).text(`Recorded by: ${receipt.recordedBy}`, 48, lastTableY(doc) + 28)
+  doc.save(`Group-receipt-${safeFilePart(receipt.reference)}.pdf`)
 }
 
 const csvCell = (value: string | number) => {

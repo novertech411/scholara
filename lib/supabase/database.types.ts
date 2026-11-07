@@ -487,6 +487,86 @@ export type Database = {
           created_at?: string
         }
       >
+      payment_groups: Table<
+        {
+          id: string
+          school_id: string
+          name: string
+          description: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        },
+        {
+          id?: string
+          school_id: string
+          name: string
+          description?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        },
+        {
+          name?: string
+          description?: string | null
+          updated_at?: string
+        }
+      >
+      payment_group_members: Table<
+        {
+          id: string
+          group_id: string
+          student_id: string
+          added_at: string
+          added_by: string | null
+        },
+        {
+          id?: string
+          group_id: string
+          student_id: string
+          added_at?: string
+          added_by?: string | null
+        },
+        {
+          group_id?: string
+        }
+      >
+      group_payments: Table<
+        {
+          id: string
+          school_id: string
+          group_id: string | null
+          group_name: string
+          session_id: string
+          term_id: string
+          reference_number: string
+          total_amount: number
+          payment_method: PaymentMethodDb
+          payment_date: string
+          transaction_reference: string | null
+          notes: string | null
+          recorded_by: string
+          request_id: string
+          created_at: string
+        },
+        never,
+        never
+      >
+      group_payment_allocations: Table<
+        {
+          id: string
+          group_payment_id: string
+          payment_id: string
+          student_id: string
+          student_name: string
+          class_name: string | null
+          amount: number
+          balance_before: number
+          balance_after: number
+        },
+        never,
+        never
+      >
     }
     Views: { [_ in never]: never }
     Functions: {

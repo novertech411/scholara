@@ -1,13 +1,68 @@
+import { GroupPaymentTable } from '@/components/groups/group-payment-table'
+import { GroupTable } from '@/components/groups/group-table'
+import { GroupsSetupNotice } from '@/components/groups/groups-setup-notice'
 import { PaymentTable } from '@/components/payments/payment-table'
 import { RecordPaymentButton } from '@/components/payments/record-payment-button'
+import { Card } from '@/components/shared/card'
 import { PageHeading } from '@/components/shared/page-heading'
+import { Tabs } from '@/components/shared/tabs'
+import { requireStaffOrDemo, type StaffUser } from '@/lib/auth'
 import { payments } from '@/lib/data/payments'
+import { listGroupPayments, listGroups } from '@/lib/groups/queries'
+import { can } from '@/lib/permissions'
+import '@/components/students/student-profile.css'
+import '@/components/groups/groups.css'
 
-export default function PaymentsPage() {
+async function GroupPanel({ staff }: { staff: StaffUser | null }) {
+  if (!staff) return <GroupsSetupNotice />
+
+  // A problem with groups must not take the Individual tab down with it.
+  let data
+  try {
+    const [{ groups }, history] = await Promise.all([listGroups(staff.schoolId), listGroupPayments(staff.schoolId)])
+    data = { groups, history }
+  } catch (error) {
+    console.error(error)
+    return <Card><p className="form-error" role="alert">Group payments could not be loaded. Please reload the page. If this continues, ask your administrator to check the database setup.</p></Card>
+  }
+
+  return (
+    <>
+      <h3 className="group-subheading first">Groups</h3>
+      {data.groups.length ? (
+        <GroupTable groups={data.groups} canPay={can(staff.role, 'makePayments')} />
+      ) : (
+        <Card><p className="picker-empty">No groups yet. They are set up on the Groups page.</p></Card>
+      )}
+      <h3 className="group-subheading">Group payment history</h3>
+      {data.history.length ? <GroupPaymentTable payments={data.history} /> : <Card><p className="picker-empty">No group payments recorded yet.</p></Card>}
+    </>
+  )
+}
+
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const [{ tab }, staff] = await Promise.all([searchParams, requireStaffOrDemo()])
+
   return (
     <section className="page-section">
-      <PageHeading title="Payments" description="Every fee payment recorded by your team." actions={<RecordPaymentButton />} />
-      <PaymentTable payments={payments} />
+      <PageHeading title="Payments" description="Every fee payment recorded by your team." />
+      <Tabs
+        label="Payment type"
+        defaultValue={tab === 'group' ? 'group' : 'individual'}
+        items={[
+          {
+            value: 'individual',
+            label: 'Individual',
+            content: (
+              <>
+                <div className="tab-actions"><RecordPaymentButton /></div>
+                <PaymentTable payments={payments} />
+              </>
+            ),
+          },
+          { value: 'group', label: 'Group', content: <GroupPanel staff={staff} /> },
+        ]}
+      />
     </section>
   )
 }

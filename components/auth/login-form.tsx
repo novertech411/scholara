@@ -1,15 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { useState, useTransition } from 'react'
+import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { signIn } from '@/lib/auth-actions'
 
 export function LoginForm() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [pending, startTransition] = useTransition()
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -17,8 +17,12 @@ export function LoginForm() {
       setError('Enter your email and password to continue.')
       return
     }
-    // Demo mode: no backend yet, so any credentials sign in.
-    router.push('/dashboard')
+    setError('')
+    startTransition(async () => {
+      // On success the action redirects, so a return value always means it failed.
+      const result = await signIn(email, password)
+      if (result?.error) setError(result.error)
+    })
   }
 
   return (
@@ -40,8 +44,8 @@ export function LoginForm() {
         </span>
       </label>
       {error && <p className="login-error" role="alert">{error}</p>}
-      <button type="submit" className="primary-button login-submit">
-        Sign in <ArrowRight />
+      <button type="submit" className="primary-button login-submit" disabled={pending}>
+        {pending ? <><Loader2 className="spin" /> Signing in…</> : <>Sign in <ArrowRight /></>}
       </button>
     </form>
   )

@@ -2,16 +2,20 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LogOut, MoreHorizontal } from 'lucide-react'
+import { LogOut, MoreHorizontal, X } from 'lucide-react'
 import { Brand } from '@/components/layout/brand'
 import { Avatar } from '@/components/shared/avatar'
-import { currentUser } from '@/lib/data/school'
+import type { ShellUser } from '@/components/layout/shell-user'
+import { signOut } from '@/lib/auth-actions'
 import { dashboardNav, isNavActive } from '@/lib/navigation'
 
-export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
+export function Sidebar({ user, open, onNavigate }: { user: ShellUser; open: boolean; onNavigate: () => void }) {
   const pathname = usePathname()
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
+      <button className="sidebar-close" aria-label="Close menu" onClick={onNavigate}>
+        <X /> Close
+      </button>
       <Brand />
       <nav className="nav-list">
         {dashboardNav.map(({ label, href, icon: Icon }) => {
@@ -25,16 +29,18 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
       </nav>
       <div className="sidebar-bottom">
         <div className="profile">
-          <Avatar label={currentUser.initials} />
+          <Avatar label={user.initials} />
           <div>
-            <strong>{currentUser.name}</strong>
-            <span>{currentUser.role}</span>
+            <strong>{user.name}</strong>
+            <span>{user.role}</span>
           </div>
           <MoreHorizontal />
         </div>
-        <Link href="/" className="logout">
-          <LogOut /> Sign out
-        </Link>
+        <form action={signOut}>
+          <button type="submit" className="logout">
+            <LogOut /> Sign out
+          </button>
+        </form>
       </div>
     </aside>
   )

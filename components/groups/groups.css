@@ -1,0 +1,82 @@
+/* Payment groups: 16px text and 48px controls throughout, same palette as the rest of the app. */
+.group-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap;margin:6px 0 20px}
+.group-header h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px}
+.group-header p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.group-actions{display:flex;flex-wrap:wrap;gap:10px}
+.group-total{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;background:var(--peach);border-radius:12px;padding:18px 20px;margin-bottom:22px;font-size:16px}
+.group-total strong{font-size:28px;letter-spacing:-.4px}
+.group-section{margin-bottom:22px}
+.group-subheading{font-size:18px;font-weight:700;margin:26px 0 12px}
+.group-subheading.first{margin-top:0}
+.group-name-cell{display:flex;flex-direction:column;gap:4px;white-space:normal;max-width:380px}
+.group-name-cell small{color:var(--muted);font-size:16px}
+.wrap-table table{min-width:0}
+.wrap-table td{white-space:normal}
+.row-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.tab-actions{display:flex;justify-content:flex-end;margin-bottom:16px}
+.danger-text{color:#9a3324}
+.danger-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:10px 16px;border-radius:8px;background:#9a3324;color:#fff;font-size:16px;font-weight:700}
+.danger-button svg{width:16px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.form-error{margin:14px 0 0;padding:12px 14px;background:#fde4df;border-radius:8px;color:#8a2c1e;font-size:16px;line-height:1.4}
+
+.stacked-form{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.stacked-form label{display:flex;flex-direction:column;gap:7px;font-size:16px;font-weight:700}
+.stacked-form input,.stacked-form textarea{border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit;font-weight:400;font-size:16px;background:#fff;width:100%}
+.stacked-form input{min-height:48px}
+.stacked-form textarea{resize:vertical;min-height:96px}
+
+.student-picker{margin-top:20px}
+.student-picker .search-box{max-width:none;min-height:48px}
+.student-picker .search-box input{font-size:16px;min-height:46px;padding:0}
+.picker-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.picker-list button{width:100%;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;text-align:left;background:#f7faf8;border:1px solid var(--line);border-radius:10px}
+.picker-list button:hover:not(:disabled){background:#f3f8e8;border-color:#9dcc4d}
+.picker-list span{display:flex;flex-direction:column;gap:4px;font-size:16px;min-width:0}
+.picker-list small{color:var(--muted);font-size:16px}
+.picker-list svg{width:20px;flex:none;color:#56752e}
+.picker-empty{margin:14px 0 0;color:var(--muted);font-size:16px;line-height:1.4}
+.card>.picker-empty:first-child{margin-top:0}
+
+.group-pay{display:flex;flex-direction:column;gap:18px;max-width:860px}
+.group-pay .card-heading{margin-bottom:14px;flex-wrap:wrap}
+.group-pay .card-heading h3{font-size:18px}
+.group-pay .card-heading p{font-size:16px}
+.group-pay .secondary-button svg{width:16px}
+.pay-total{display:flex;flex-direction:column;gap:10px;font-size:18px;font-weight:700}
+.money-input{display:flex;align-items:center;gap:8px;border:1px solid #cfd8d1;border-radius:8px;background:#fff;padding:0 12px;min-height:48px}
+.money-input:focus-within{border-color:#9dcc4d;box-shadow:0 0 0 3px #c8f36a55}
+.money-input i{font-style:normal;font-weight:700;color:var(--muted)}
+.money-input input{border:0;outline:0;background:transparent;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:700;text-align:right}
+.money-input.large{min-height:64px}
+.money-input.large i,.money-input.large input{font-size:28px}
+.field-hint{margin:12px 0 0;line-height:1.45}
+.allocation-list{list-style:none;margin:0;padding:0}
+.allocation-list li{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.allocation-who{display:flex;flex-direction:column;gap:4px;font-size:16px;min-width:0}
+.allocation-who small,.allocation-amount small{color:var(--muted);font-size:16px}
+.allocation-amount{display:flex;flex-direction:column;gap:5px}
+.allocation-amount small{text-align:right}
+.allocation-list .badge{justify-self:end;font-size:16px}
+.allocation-sum{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:16px;font-size:18px}
+.allocation-sum.is-off strong{color:#9a3324}
+.group-form-grid label{font-size:16px}
+.group-form-grid input,.group-form-grid select{min-height:48px;font-size:16px;font-weight:400;color:var(--ink);width:100%}
+.pay-submit{display:flex;justify-content:flex-end}
+.pay-submit .primary-button{min-height:56px;padding:10px 28px}
+.confirm-breakdown{list-style:none;margin:18px 0 0;padding:0}
+.confirm-breakdown li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.receipt-recorded{margin:16px 0 0;font-size:16px;color:var(--muted)}
+.receipt-recorded strong{color:var(--ink)}
+
+@media (max-width:640px){
+  .group-header h2{font-size:22px}
+  .group-actions>*,.tab-actions>*{flex:1 1 100%}
+  .group-total strong{font-size:24px}
+  .allocation-list li{grid-template-columns:minmax(0,1fr)}
+  .allocation-list .badge{justify-self:start}
+  .pay-submit .primary-button{width:100%}
+  .row-actions{width:100%;justify-content:space-between}
+  .row-actions .primary-button{flex:1}
+  .group-name-cell{max-width:none;text-align:right}
+}

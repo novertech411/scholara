@@ -4,15 +4,15 @@ import { usePathname } from 'next/navigation'
 import { Bell, Menu } from 'lucide-react'
 import { Avatar } from '@/components/shared/avatar'
 import { AcademicPeriodSelect } from '@/components/shared/academic-period-select'
-import { currentUser } from '@/lib/data/school'
+import type { ShellUser } from '@/components/layout/shell-user'
 import { getNavItem } from '@/lib/navigation'
 
-export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+export function Topbar({ user, onOpenMenu }: { user: ShellUser; onOpenMenu: () => void }) {
   const pathname = usePathname()
   return (
     <header className="topbar">
       <button className="mobile-menu" aria-label="Open menu" onClick={onOpenMenu}>
-        <Menu />
+        <Menu /> <span>Menu</span>
       </button>
       <div>
         <h1>{getNavItem(pathname).label}</h1>
@@ -24,10 +24,10 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Bell />
         </button>
         <div className="top-profile">
-          <Avatar label={currentUser.initials} />
+          <Avatar label={user.initials} />
           <div>
-            <strong>{currentUser.name}</strong>
-            <span>{currentUser.shortRole}</span>
+            <strong>{user.name}</strong>
+            <span>{user.shortRole}</span>
           </div>
         </div>
       </div>

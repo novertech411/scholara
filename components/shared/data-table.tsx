@@ -17,6 +17,9 @@ type DataTableProps<T> = {
   footer?: React.ReactNode[]
 }
 
+/** Text for the row label when a table stacks into cards on phones (see app/responsive.css). */
+const labelFor = (header: React.ReactNode) => (typeof header === 'string' ? header : undefined)
+
 export function DataTable<T>({ columns, rows, getRowKey, variant = 'default', className, getRowClassName, footer }: DataTableProps<T>) {
   const wrapClass = variant === 'bordered' ? 'fee-table-wrap' : 'data-table-wrap'
   return (
@@ -33,7 +36,7 @@ export function DataTable<T>({ columns, rows, getRowKey, variant = 'default', cl
           {rows.map((row, index) => (
             <tr key={getRowKey(row, index)} className={getRowClassName?.(row)}>
               {columns.map(column => (
-                <td key={column.key}>{column.cell(row)}</td>
+                <td key={column.key} data-label={labelFor(column.header)}>{column.cell(row)}</td>
               ))}
             </tr>
           ))}
@@ -42,7 +45,7 @@ export function DataTable<T>({ columns, rows, getRowKey, variant = 'default', cl
           <tfoot>
             <tr>
               {footer.map((cell, i) => (
-                <td key={columns[i]?.key ?? i}>{cell}</td>
+                <td key={columns[i]?.key ?? i} data-label={labelFor(columns[i]?.header)}>{cell}</td>
               ))}
             </tr>
           </tfoot>
