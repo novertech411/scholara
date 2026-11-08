@@ -7,16 +7,16 @@ import { DataTable, type Column } from '@/components/shared/data-table'
 import { EmptyState } from '@/components/shared/empty-state'
 import { PaymentHistoryExport } from '@/components/students/payment-history-export'
 import { formatDate, naira } from '@/lib/format'
-import type { Payment, StudentRecord } from '@/lib/types'
+import type { Payment, SessionOption, StudentRecord } from '@/lib/types'
 
 const columns: Column<Payment>[] = [
   { key: 'receipt', header: 'Receipt No.', cell: p => <strong>{p.receipt}</strong> },
   { key: 'amount', header: 'Amount', cell: p => <strong>{naira(p.amount)}</strong> },
   { key: 'method', header: 'Method', cell: p => <span className="method"><i />{p.method}</span> },
   { key: 'date', header: 'Date', cell: p => formatDate(p.date) },
-  { key: 'reference', header: 'Reference', cell: p => p.reference },
+  { key: 'reference', header: 'Reference', cell: p => p.reference || (p.groupName ? `Group: ${p.groupName}` : '—') },
   { key: 'recordedBy', header: 'Recorded By', cell: p => p.recordedBy },
-  { key: 'action', header: 'Action', cell: p => <Link href={`/dashboard/payments/${p.id}?from=student`} className="view-button">View</Link> },
+  { key: 'action', header: 'Action', cell: p => <Link prefetch={false} href={`/dashboard/payments/${p.id}?from=student`} className="view-button">View</Link> },
 ]
 
 const otherTermColumns: Column<Payment>[] = [{ key: 'period', header: 'Term', cell: p => `${p.term}, ${p.session}` }, ...columns]
@@ -28,9 +28,11 @@ type Props = {
   allPayments: Payment[]
   session: string
   term: string
+  sessions: SessionOption[]
+  generatedBy?: string
 }
 
-export function StudentPaymentHistory({ student, payments, otherPayments, allPayments, session, term }: Props) {
+export function StudentPaymentHistory({ student, payments, otherPayments, allPayments, session, term, sessions, generatedBy }: Props) {
   const [showOther, setShowOther] = useState(false)
   return (
     <div className="profile-column">
@@ -54,7 +56,7 @@ export function StudentPaymentHistory({ student, payments, otherPayments, allPay
           </>
         )}
       </section>
-      <PaymentHistoryExport student={student} payments={allPayments} session={session} />
+      <PaymentHistoryExport student={student} payments={allPayments} session={session} sessions={sessions} generatedBy={generatedBy} />
     </div>
   )
 }

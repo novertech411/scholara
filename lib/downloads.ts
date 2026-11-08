@@ -58,8 +58,8 @@ const lastTableY = (doc: object) => (doc as { lastAutoTable?: { finalY: number }
 
 type ReceiptBalance = { termFees: number; paidToDate: number; balance: number }
 
-export async function downloadReceiptPdf(payment: Payment, student: StudentRecord, balance: ReceiptBalance) {
-  const { doc, width, fields, footer } = await newDocument('Payment Receipt')
+export async function downloadReceiptPdf(payment: Payment, student: Pick<StudentRecord, 'name' | 'admission'>, balance: ReceiptBalance, generatedBy?: string) {
+  const { doc, width, fields, footer } = await newDocument('Payment Receipt', generatedBy)
 
   doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(...muted).text('Amount received', 48, 124)
   doc.setFont('helvetica', 'bold').setFontSize(26).setTextColor(...ink).text(ngn(payment.amount), 48, 154)
@@ -73,7 +73,7 @@ export async function downloadReceiptPdf(payment: Payment, student: StudentRecor
       ['Class', payment.className],
       ['Session / term', `${payment.term}, ${payment.session}`],
       ['Payment method', payment.method],
-      ['Reference', payment.reference],
+      ['Reference', payment.reference || '-'],
       ['Recorded by', payment.recordedBy],
     ],
     196,
@@ -95,8 +95,8 @@ export async function downloadReceiptPdf(payment: Payment, student: StudentRecor
   doc.save(`Receipt-${safeFilePart(payment.receipt)}.pdf`)
 }
 
-export async function downloadPaymentHistoryPdf(student: StudentRecord, payments: Payment[], from: string, to: string) {
-  const { doc, autoTable, fields, footer } = await newDocument('Payment History Statement')
+export async function downloadPaymentHistoryPdf(student: StudentRecord, payments: Payment[], from: string, to: string, generatedBy?: string) {
+  const { doc, autoTable, fields, footer } = await newDocument('Payment History Statement', generatedBy)
   const total = payments.reduce((sum, p) => sum + p.amount, 0)
 
   const y = fields(
@@ -114,7 +114,7 @@ export async function downloadPaymentHistoryPdf(student: StudentRecord, payments
     startY: y + 8,
     margin: { left: 48, right: 48 },
     head: [['Date', 'Receipt No.', 'Term', 'Method', 'Reference', 'Amount']],
-    body: payments.map(p => [formatDate(p.date), p.receipt, `${p.term}, ${p.session}`, p.method, p.reference, ngn(p.amount)]),
+    body: payments.map(p => [formatDate(p.date), p.receipt, `${p.term}, ${p.session}`, p.method, p.reference || '-', ngn(p.amount)]),
     foot: [['Total', '', '', '', '', ngn(total)]],
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 6, textColor: ink },
     headStyles: { fillColor: [240, 244, 242], textColor: muted, fontStyle: 'bold' },

@@ -414,6 +414,7 @@ export type Database = {
           reason: string
           created_by: string | null
           created_at: string
+          request_id: string | null
         },
         {
           id?: string
@@ -426,6 +427,7 @@ export type Database = {
           reason: string
           created_by?: string | null
           created_at?: string
+          request_id?: string | null
         },
         {
           id?: string
@@ -455,6 +457,7 @@ export type Database = {
           notes: string | null
           recorded_by: string
           created_at: string
+          request_id: string | null
         },
         {
           id?: string
@@ -470,6 +473,7 @@ export type Database = {
           notes?: string | null
           recorded_by: string
           created_at?: string
+          request_id?: string | null
         },
         {
           id?: string

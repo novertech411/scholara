@@ -2,27 +2,29 @@
 
 import { useMemo, useState } from 'react'
 import { DownloadButton } from '@/components/shared/download-button'
-import { sessionDateRanges } from '@/lib/data/school'
 import { downloadPaymentHistoryCsv, downloadPaymentHistoryPdf } from '@/lib/downloads'
 import { formatDate, naira, todayIso } from '@/lib/format'
-import type { Payment, StudentRecord } from '@/lib/types'
+import type { Payment, SessionOption, StudentRecord } from '@/lib/types'
 
 type Props = {
   student: StudentRecord
   /** Every payment for the student, newest first. */
   payments: Payment[]
   session: string
+  sessions: SessionOption[]
+  generatedBy?: string
 }
 
 /** Date-range picker + PDF/CSV download of a student's full payment history. */
-export function PaymentHistoryExport({ student, payments, session }: Props) {
+export function PaymentHistoryExport({ student, payments, session, sessions, generatedBy }: Props) {
   const earliest = payments.at(-1)?.date ?? todayIso()
   const [from, setFrom] = useState(earliest)
   const [to, setTo] = useState(todayIso)
 
+  const selected = sessions.find(s => s.name === session)
   const presets = [
     { label: 'All time', from: earliest, to: todayIso() },
-    ...(sessionDateRanges[session] ? [{ label: session, ...sessionDateRanges[session] }] : []),
+    ...(selected ? [{ label: session, from: selected.startDate, to: selected.endDate }] : []),
   ]
 
   const invalid = Boolean(from && to && from > to)
@@ -72,7 +74,7 @@ export function PaymentHistoryExport({ student, payments, session }: Props) {
       </p>
 
       <div className="export-actions">
-        <DownloadButton disabled={!canDownload} onDownload={() => downloadPaymentHistoryPdf(student, inRange, from, to)}>
+        <DownloadButton disabled={!canDownload} onDownload={() => downloadPaymentHistoryPdf(student, inRange, from, to, generatedBy)}>
           Download PDF
         </DownloadButton>
         <DownloadButton className="secondary-button" disabled={!canDownload} onDownload={() => downloadPaymentHistoryCsv(student, inRange, from, to)}>

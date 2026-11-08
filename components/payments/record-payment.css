@@ -1,0 +1,40 @@
+.payment-modal-body{margin-top:16px}
+.payment-modal-body>label,.payment-field{display:block;font-size:16px;font-weight:700}
+.record-search .search-box{max-width:none;min-height:48px}
+.record-search .search-box input{font-size:16px;min-height:46px;padding:0;width:100%}
+.record-results{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.record-results button{width:100%;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;text-align:left;background:#f7faf8;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.record-results button:hover{background:#f3f8e8;border-color:#9dcc4d}
+.record-results span{display:flex;flex-direction:column;gap:4px;font-size:16px;min-width:0}
+.record-results small{color:var(--muted);font-size:15px}
+.record-results b{font-size:15px;white-space:nowrap}
+.record-hint{margin:12px 0 0;color:var(--muted);font-size:16px;line-height:1.4}
+.record-student{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px;background:#f7faf8;border-radius:9px;margin-bottom:14px}
+.record-student strong{display:block;font-size:17px}
+.record-student span{display:block;margin-top:3px;color:var(--muted);font-size:15px}
+.record-student button{min-height:44px;white-space:nowrap}
+.record-lines{list-style:none;margin:0 0 14px;padding:0}
+.record-lines li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.record-lines li.total{font-weight:700;font-size:16px}
+.record-lines li span:last-child{white-space:nowrap}
+.record-form{display:flex;flex-direction:column;gap:14px}
+.record-form label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700}
+.record-form input,.record-form select,.record-form textarea{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:#fff;width:100%;font-family:inherit;outline:none}
+.record-form input:focus,.record-form select:focus,.record-form textarea:focus{border-color:#9dcc4d;box-shadow:0 0 0 3px #c8f36a55}
+.record-form .money-input{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;min-height:48px}
+.record-form .money-input i{font-style:normal;font-weight:700;color:var(--muted)}
+.record-form .money-input input{border:0;box-shadow:none;padding:0;min-height:46px;font-weight:700}
+.record-form .field-error,.record-form .field-hint{font-size:15px;font-weight:400}
+.record-receipt{margin-top:16px}
+.record-receipt .receipt-amount{display:block;margin:4px 0 16px;font-size:32px;font-weight:800}
+.record-receipt .receipt-school{display:none}
+.record-receipt dl{margin:0}
+.record-receipt .info-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.record-receipt dt{color:var(--muted)}
+.record-receipt dd{margin:0;font-weight:700;text-align:right}
+@media print{
+  body *{visibility:hidden}
+  .record-receipt,.record-receipt *{visibility:visible}
+  .record-receipt{position:absolute;left:0;top:0;width:100%;margin:0;padding:24px}
+  .record-receipt .receipt-school{display:block;font-size:20px;font-weight:800;margin-bottom:16px}
+}

@@ -1,10 +1,20 @@
 import Link from 'next/link'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { RecordPaymentButton } from '@/components/payments/record-payment-button'
+import { EditStudentButton } from '@/components/students/edit-student-button'
 import { EnrollmentBadge } from '@/components/students/enrollment-badge'
-import type { StudentRecord } from '@/lib/types'
+import type { StudentFormValues } from '@/lib/students/types'
+import type { ClassOption, StudentRecord } from '@/lib/types'
 
-export function StudentProfileHeader({ student }: { student: StudentRecord }) {
+type Props = {
+  student: StudentRecord
+  form: StudentFormValues
+  classes: ClassOption[]
+  canRecord: boolean
+  canEdit: boolean
+}
+
+export function StudentProfileHeader({ student, form, classes, canRecord, canEdit }: Props) {
   return (
     <>
       <Link href="/dashboard/students" className="back-link">
@@ -22,11 +32,8 @@ export function StudentProfileHeader({ student }: { student: StudentRecord }) {
           </div>
         </div>
         <div className="profile-actions">
-          <RecordPaymentButton />
-          {/* The Edit Student form is a separate task; this button is a placeholder until then. */}
-          <button className="secondary-button">
-            <Pencil /> Edit Student
-          </button>
+          {canRecord && <RecordPaymentButton studentId={student.id} />}
+          {canEdit && <EditStudentButton studentId={student.id} form={form} classes={classes} />}
         </div>
       </div>
     </>

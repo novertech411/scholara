@@ -22,21 +22,24 @@ There is no test runner in the project. Use pnpm for dependencies, and keep `pnp
 Next.js 16 App Router, React 19, TypeScript, Tailwind 4, Supabase, jsPDF. Alias `@/*` is the project root. Pages in `app/` stay thin. Next.js 16 uses `proxy.ts`, not `middleware.ts`.
 
 ## Data and modes
-Most screens read mock data from `lib/data/`, and their edits reset on reload. Groups are the only feature using Supabase.
-
 `isSupabaseConfigured()` in `lib/supabase/config.ts` picks the mode:
-- **Demo** (placeholder values, the current `.env.local`): any login works, as mock user Grace Adebayo. Groups show a setup notice. Keep this working until the mock data is removed.
+- **Demo** (placeholder values): any login works, as mock user Grace Adebayo. Screens show mock data from `lib/data/`. Saving is refused with a plain message, except adjustments, which stay in memory. Groups show a setup notice. Keep this working until the mock data is removed.
 - **Live**: Supabase login. The account must link to an active `staff` row through `staff.auth_user_id`. Sign-up alone gives no access.
 
-No real Supabase project is connected yet. Migrations have only run on local Postgres.
+Sessions, terms and the class list are cached between requests (`getPeriods`, `listClassOptions`); Fee Structure actions clear them with `updateTag`. Screens show the school's current term. There is no period picker in the top bar.
+
+Pages call `requireStaffOrDemo()`, then a live query (`queries.ts`) or its demo twin (`demo.ts`, or `getDemo*`). Both return the same shape, so components have no mode branches.
 
 ## Database access
 - RLS is on with no policies. The browser never touches the database.
-- Pattern: Server Action → `getCurrentStaff()` → `can(role, permission)` → service role client (`lib/supabase/admin.ts`). Follow `lib/groups/actions.ts` and `lib/groups/queries.ts`.
+- Pattern: Server Action → `guard(permission)` (`lib/action-helpers.ts`) → service role client (`lib/supabase/admin.ts`). Follow `lib/payments/actions.ts` and `lib/payments/queries.ts`.
+- Writes across several rows, and anything needing validation or plain-language errors, go in a Postgres function called with `callRpc`.
+- Keep trips to Supabase few and parallel: this is what makes tabs slow. Each route group has a `loading.tsx`. Links in table rows use `prefetch={false}`, or every row renders a whole page in the background.
+- Sum money in SQL (see `dashboard_summary`). PostgREST caps table results at 1000 rows, so a sum in the app can silently be wrong. Lists page 50 rows at a time.
 - Treat every Server Action argument as untrusted. Take the school ID from the staff record, never the caller.
 - New Postgres functions: revoke from `PUBLIC, anon, authenticated` and grant to `service_role` (see the end of `002_payment_groups.sql`).
 - `RAISE EXCEPTION` messages are shown to staff, so write them in plain language.
-- Migrations: `001_initial_schema.sql`, `002_payment_groups.sql`. Add new numbered files; don't edit applied ones. Keep `database.types.ts` in step by hand.
+- Migrations: `001_initial_schema.sql`, `002_payment_groups.sql`, `003_core_screens.sql`. Add new numbered files; don't edit applied ones. Keep `database.types.ts` in step by hand.
 
 Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`.
 
@@ -44,16 +47,16 @@ Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE
 | Path | Data | Notes |
 |---|---|---|
 | `/` | Live or demo | Login. "Forgot password?" is dead. |
-| `/dashboard` | Mock | Many figures are hardcoded in `app/dashboard/page.tsx`. |
-| `/dashboard/students` | Mock | Search with `?q=`. Add Student and Filters are dead. |
-| `/dashboard/students/[id]` | Mock | Tabs: overview, payment history, academic history. Adjustments are local. Edit Student is dead. |
-| `/dashboard/payments` | Mixed | Individual tab is mock, and its record-payment modal does not save. Group tab (`?tab=group`) is live. |
-| `/dashboard/payments/[id]` | Mock | One receipt, PDF. |
+| `/dashboard` | Live or demo | `lib/dashboard/queries.ts`. |
+| `/dashboard/students` | Live or demo | `?q=`, `?class=`, `?status=`, `?page=`. `?add=1` opens Add Student. |
+| `/dashboard/students/[id]` | Live or demo | Tabs: overview, payment history, academic history. Add adjustment, Edit Student, Record Payment. |
+| `/dashboard/payments` | Live or demo | Individual tab (`?page=`) and record-payment modal. Group tab (`?tab=group`) is live only. |
+| `/dashboard/payments/[id]` | Live or demo | One receipt, PDF. |
 | `/dashboard/payments/group/[id]` | Live | Group receipt, PDF. |
 | `/dashboard/groups` | Live | List and create. |
 | `/dashboard/groups/[id]` | Live | Members, add/remove, edit, delete, history. |
 | `/dashboard/groups/[id]/pay` | Live | Group payment form. |
-| `/dashboard/fee-structure` | Mock, local | Categories, class fees, classes, sessions. |
+| `/dashboard/fee-structure` | Live or demo | Categories, class fees, copy fees, classes, sessions, current term. |
 | `/dashboard/reports`, `/settings` | None | Placeholders. |
 
 ## Money rules
@@ -62,9 +65,13 @@ Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE
 - Status: Fully Paid, Partially Paid, Unpaid (`getPaymentStatus`).
 - Methods: Bank Transfer, Bank Deposit. Format currency with `naira()`, and `ngn()` in PDFs because the PDF fonts have no ₦.
 - Never calculate fees inside a component. The rules live in two places, so change both:
-  - `lib/student-finance.ts` for mock screens
-  - `term_student_balances` in `002_payment_groups.sql` for Supabase
+  - `lib/student-finance.ts`, pure functions behind the profile and the record-payment form, in both modes
+  - `term_student_balances` in `002_payment_groups.sql`, behind lists, the dashboard and every save
 - Mock data must stay consistent: `students` in `lib/data/students.ts` stores `fees` and `paid` by hand. `payments` is the current term only; `allPayments` adds 2025/2026. Current period is 2026/2027, First Term (`lib/data/school.ts`).
+
+## Individual payments
+- `record_payment` takes the same per-school lock as group payments and uses `payments.request_id`, so a double tap can't pay twice. Current term only. Amounts above the balance are refused.
+- `payment_receipt` works out balance-at-the-time: today's fees and adjustments, less payments entered earlier (`created_at`, then receipt number).
 
 ## Group payments
 - `record_group_payment` saves one `group_payments` row, plus one `payments` row and one `group_payment_allocations` row per student. It saves everything or nothing.
@@ -74,9 +81,9 @@ Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE
 - Splitting a total: `lib/group-payments.ts`.
 
 ## Roles
-`administrator` in the database is "Super Admin" in the UI. Defined in `lib/permissions.ts`, for groups only so far.
+`administrator` in the database is "Super Admin" in the UI. Defined in `lib/permissions.ts`.
 - Super Admin: everything
-- Accountant: view and create groups, add/remove members, make payments. Cannot edit or delete groups.
+- Accountant: record payments, add and edit students, add adjustments, view and create groups, add/remove members, make group payments. Cannot edit or delete groups, or change the fee structure.
 - Proprietor: read-only
 
 Hiding a control is not enough. Server Actions must check the role too.
@@ -94,28 +101,29 @@ app/responsive.css               mobile layer
 components/layout/               shell, sidebar, top bar
 components/groups/               group UI and groups.css
 components/payments/             table, modal, receipt
-components/students/             list, profile, adjustments
+components/students/             list, profile, adjustments, student form
 components/fee-structure/        tabs and modal
 lib/auth.ts, auth-actions.ts     current staff, sign in and out
 lib/permissions.ts               roles
+lib/action-helpers.ts            guard and callRpc for Server Actions
+lib/periods.ts                   sessions, terms, current period
 lib/groups/                      actions, queries, types
+lib/payments/, students/         actions, queries, demo, types
+lib/dashboard/, fee-structure/   queries, types (and fee-structure actions)
 lib/downloads.ts                 PDFs and CSV
 lib/navigation.ts                sidebar items
 lib/data/                        mock data
+lib/use-debounced-search.ts      search-as-you-type in modals
 proxy.ts                         session refresh, guards /dashboard
 ```
 
 ## Build order from here
-1. Connect Supabase, and test login, roles and groups.
-2. Move students, profiles, payments and receipts to Supabase.
-3. Make Record Payment save, with real student search.
-4. Save adjustments and Fee Structure changes.
-5. Replace hardcoded dashboard figures.
-6. Add create and edit student.
-7. Build Reports, then Settings.
+1. Build Reports, then Settings.
+2. Student promotion: moving to a new session only bills students once they are in a class for it, one at a time through Edit Student.
+3. Remove `lib/data/` and demo mode once live is proven.
 
 Decisions:
 - Arrears: v1 group payments cover the current term only. After individual payments are live, apply money to the current term first, then the oldest unpaid term forward. `payments` already tracks session and term.
 - Overpayments: v1 refuses them with a clear message. If this becomes a real problem, add a `credit_balance` column on `students`.
 
-Undecided: what each role can do outside groups.
+Roles outside groups are a first version, chosen during the migration. Change them in `lib/permissions.ts`.

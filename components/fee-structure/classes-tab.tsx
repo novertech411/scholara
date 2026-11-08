@@ -1,24 +1,22 @@
-import { DataTable } from '@/components/shared/data-table'
+import { DataTable, type Column } from '@/components/shared/data-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { EditAction, FeePanel } from '@/components/fee-structure/fee-panel'
-import type { SchoolClass } from '@/lib/types'
+import { levelLabels, type ClassRow } from '@/lib/fee-structure/types'
 
-export function ClassesTab({ classes, onAdd }: { classes: SchoolClass[]; onAdd: () => void }) {
+type Props = { classes: ClassRow[]; canEdit: boolean; onAdd: () => void; onEdit: (schoolClass: ClassRow) => void }
+
+export function ClassesTab({ classes, canEdit, onAdd, onEdit }: Props) {
+  const columns: Column<ClassRow>[] = [
+    { key: 'name', header: 'Class Name', cell: c => <strong>{c.name}</strong> },
+    { key: 'code', header: 'Short Code', cell: c => c.code },
+    { key: 'level', header: 'Level', cell: c => levelLabels[c.level] },
+    { key: 'students', header: 'Students', cell: c => c.students },
+    { key: 'status', header: 'Status', cell: c => <StatusBadge tone={c.active ? 'active' : 'inactive'}>{c.active ? 'Active' : 'Inactive'}</StatusBadge> },
+    ...(canEdit ? [{ key: 'action', header: 'Action', cell: (c: ClassRow) => <EditAction onClick={() => onEdit(c)} /> }] : []),
+  ]
   return (
-    <FeePanel title="Classes" description="Manage the classes available for enrollment and fee assignment." action="Add Class" onAction={onAdd}>
-      <DataTable
-        variant="bordered"
-        rows={classes}
-        getRowKey={c => c.id}
-        columns={[
-          { key: 'name', header: 'Class Name', cell: c => <strong>{c.name}</strong> },
-          { key: 'code', header: 'Short Code', cell: c => c.code },
-          { key: 'level', header: 'Level', cell: c => c.level },
-          { key: 'students', header: 'Students', cell: c => c.students },
-          { key: 'status', header: 'Status', cell: () => <StatusBadge tone="active">Active</StatusBadge> },
-          { key: 'action', header: 'Action', cell: () => <EditAction /> },
-        ]}
-      />
+    <FeePanel title="Classes" description="Manage the classes available for enrollment and fee assignment." action={canEdit ? 'Add Class' : undefined} onAction={onAdd}>
+      <DataTable variant="bordered" rows={classes} getRowKey={c => c.id} columns={columns} />
     </FeePanel>
   )
 }

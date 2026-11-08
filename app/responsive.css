@@ -146,3 +146,42 @@ body .login-card .brand small{font-size:14px}
   .student-cell{min-width:0;text-align:left}
   .student-cell span{min-width:0}
 }
+
+/* Five dashboard figures: one row on wide screens, then 3 + 2, and the last spans the row in the 2-up layout. */
+body .stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+body .stat-grid .stat:nth-child(5){display:block}
+body .stat-grid .stat>strong{overflow-wrap:anywhere}
+@media (max-width:1500px){
+  body .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1150px){
+  body .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .stat-grid .stat:nth-child(5){grid-column:1 / -1}
+}
+
+/* The chart shows every day of the month, so its bars share the width instead of fixed slots. */
+.chart-bars{min-width:0}
+.chart-bar-wrap{width:auto;flex:1 1 0;min-width:0}
+.chart-bar{width:min(13px,70%)}
+.chart-bar-wrap span{white-space:nowrap}
+
+/* The dashboard's payment table sits in a narrow card, so it wraps rather than clips. */
+.recent-card .data-table-wrap table{min-width:0}
+.recent-card .data-table-wrap td{white-space:normal}
+
+/* The sidebar stays put while the page scrolls. `clip` hides overflow like `hidden` did, but unlike it does not stop sticky working. */
+@media (min-width:821px){
+  .app-shell{overflow:clip}
+  .sidebar{position:sticky;top:0;align-self:flex-start;height:100vh;min-height:0;overflow-y:auto}
+}
+
+/* Placeholder shown instantly while a page loads. */
+.skeleton-line,.skeleton-block{background:#e1e7e3;border-radius:8px;animation:skeleton-pulse 1.4s ease-in-out infinite}
+.skeleton-line{height:44px}
+.skeleton-title{height:32px;width:min(260px,70%);margin-bottom:10px}
+.skeleton-subtitle{height:16px;width:min(380px,90%);margin-bottom:24px}
+.skeleton-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.skeleton-block{height:122px;border-radius:12px}
+.skeleton-table{display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:12px;padding:18px}
+@keyframes skeleton-pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.skeleton-line,.skeleton-block{animation:none}}

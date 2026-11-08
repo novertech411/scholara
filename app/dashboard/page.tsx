@@ -9,46 +9,59 @@ import { PaymentTable } from '@/components/payments/payment-table'
 import { Card } from '@/components/shared/card'
 import { StatCard } from '@/components/shared/stat-card'
 import { OutstandingList } from '@/components/students/outstanding-list'
-import { dailyCollections, payments } from '@/lib/data/payments'
-import { studentsWithBalance, totalCollected, totalOutstanding } from '@/lib/data/students'
+import { requireStaffOrDemo } from '@/lib/auth'
+import { getDashboard, getDemoDashboard } from '@/lib/dashboard/queries'
+import { currentUser } from '@/lib/data/school'
 import { naira } from '@/lib/format'
+import { staffCan } from '@/lib/permissions'
 
-export default function DashboardPage() {
+const plural = (count: number, word: string) => `${count.toLocaleString('en-NG')} ${word}${count === 1 ? '' : 's'}`
+
+export default async function DashboardPage() {
+  const staff = await requireStaffOrDemo()
+  const data = staff ? await getDashboard(staff.schoolId) : getDemoDashboard()
+  const firstName = staff ? staff.name.split(' ')[0] : currentUser.firstName
+  const canRecord = staffCan(staff, 'recordPayments')
+  const canAddStudent = staffCan(staff, 'manageStudents')
+  const enrolled = data.fullyPaid + data.studentsOwing
+  const fullyPaidPercent = enrolled ? Math.round((data.fullyPaid / enrolled) * 100) : 0
+  const periodLabel = data.period ? `${data.period.term}, ${data.period.session}` : 'No current term set'
+
   return (
     <div className="dashboard-page">
-      <OverviewHeading />
+      <OverviewHeading firstName={firstName} term={data.period?.term ?? null} canRecord={canRecord} canAddStudent={canAddStudent} />
       <DashboardSearch />
       <div className="stat-grid">
-        <StatCard icon={<Users />} label="Total Students" value="248" note="12 new this term" tone="lavender" />
-        <StatCard icon={<CircleDollarSign />} label="Collected This Term" value={naira(totalCollected)} note="+8.4% from last term" tone="blue" />
-        <StatCard icon={<Receipt />} label="Collected Today" value="₦150,000" note="4 payments recorded" tone="mint" />
-        <StatCard icon={<WalletCards />} label="Outstanding Fees" value={naira(totalOutstanding)} note="Across 62 students" tone="peach" />
-        <StatCard icon={<FileText />} label="Students Fully Paid" value="186" note="75% of all students" tone="lavender" />
+        <StatCard icon={<Users />} label="Total Students" value={data.totalStudents.toLocaleString('en-NG')} note="Active students" tone="lavender" />
+        <StatCard icon={<CircleDollarSign />} label="Collected This Term" value={naira(data.collectedTerm)} note={periodLabel} tone="blue" />
+        <StatCard icon={<Receipt />} label="Collected Today" value={naira(data.todayTotal)} note={`${plural(data.todayCount, 'payment')} recorded`} tone="mint" />
+        <StatCard icon={<WalletCards />} label="Outstanding Fees" value={naira(data.outstanding)} note={`Across ${plural(data.studentsOwing, 'student')}`} tone="peach" />
+        <StatCard icon={<FileText />} label="Students Fully Paid" value={data.fullyPaid.toLocaleString('en-NG')} note={`${fullyPaidPercent}% of enrolled students`} tone="lavender" />
       </div>
-      <div className="summary-note">Today: 4 payments received totaling ₦150,000. 62 students still have outstanding fees.</div>
+      <div className="summary-note">Today: {plural(data.todayCount, 'payment')} received totaling {naira(data.todayTotal)}. {plural(data.studentsOwing, 'student')} still {data.studentsOwing === 1 ? 'has' : 'have'} outstanding fees.</div>
       <div className="dashboard-columns">
         <div className="left-stack">
-          <CollectionsChart data={dailyCollections} />
+          <CollectionsChart data={data.daily} monthLabel={data.monthLabel} />
           <Card
             className="recent-card"
             title="Recent payments"
             description="Latest fee records entered by your team"
             action={<Link href="/dashboard/payments" className="link-button">View all payments <ChevronRight /></Link>}
           >
-            <PaymentTable payments={payments.slice(0, 4)} compact />
+            {data.recent.length ? <PaymentTable payments={data.recent} compact /> : <p className="field-hint">No payments recorded yet.</p>}
           </Card>
         </div>
         <aside className="right-stack">
-          <FeeProgressCard collected={totalCollected} target={42_000_000} percent={68} />
+          <FeeProgressCard collected={data.collectedTerm} target={data.assigned} percent={data.percentCollected} />
           <Card
             className="outstanding-card"
             title="Outstanding fees"
             description="Students needing follow-up"
             action={<Link href="/dashboard/students" className="link-button">View all</Link>}
           >
-            <OutstandingList students={studentsWithBalance.slice(0, 4)} />
+            {data.owing.length ? <OutstandingList students={data.owing} /> : <p className="field-hint">No student owes anything this term.</p>}
           </Card>
-          <QuickActions />
+          <QuickActions canRecord={canRecord} canAddStudent={canAddStudent} />
         </aside>
       </div>
     </div>

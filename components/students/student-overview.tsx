@@ -13,18 +13,21 @@ type Props = {
   paid: number
   session: string
   term: string
-  onAddAdjustment: () => void
+  /** Omit to hide the button, for roles that cannot add adjustments. */
+  onAddAdjustment?: () => void
 }
 
 export function StudentOverview({ student, breakdown, paid, session, term, onAddAdjustment }: Props) {
   const { guardian } = student
-  const guardianRows: [string, string | undefined][] = [
-    ['Guardian Name', guardian.name],
-    ['Relationship', guardian.relationship],
-    ['Phone Number', guardian.phone],
-    ['Email', guardian.email],
-    ['Address', guardian.address],
-  ]
+  const guardianRows: [string, string | undefined][] = guardian
+    ? [
+        ['Guardian Name', guardian.name],
+        ['Relationship', guardian.relationship],
+        ['Phone Number', guardian.phone],
+        ['Email', guardian.email],
+        ['Address', guardian.address],
+      ]
+    : [['Guardian Name', 'None recorded']]
 
   return (
     <div className="profile-overview">
@@ -33,9 +36,11 @@ export function StudentOverview({ student, breakdown, paid, session, term, onAdd
           {breakdown ? (
             <>
               <FeeBreakdownTable breakdown={breakdown} />
-              <button className="secondary-button profile-adjust" onClick={onAddAdjustment}>
-                <Plus /> Add Fee Adjustment
-              </button>
+              {onAddAdjustment && (
+                <button className="secondary-button profile-adjust" onClick={onAddAdjustment}>
+                  <Plus /> Add Fee Adjustment
+                </button>
+              )}
             </>
           ) : (
             <EmptyState title="Not enrolled" description={`${student.name} has no class assigned for ${session}.`} />

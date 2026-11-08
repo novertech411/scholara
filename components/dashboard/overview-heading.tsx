@@ -1,21 +1,18 @@
-'use client'
-
 import Link from 'next/link'
 import { PageHeading } from '@/components/shared/page-heading'
 import { RecordPaymentButton } from '@/components/payments/record-payment-button'
-import { useAcademicPeriod } from '@/components/providers/academic-period-provider'
-import { currentUser } from '@/lib/data/school'
 
-export function OverviewHeading() {
-  const { term } = useAcademicPeriod()
+type Props = { firstName: string; term: string | null; canRecord: boolean; canAddStudent: boolean }
+
+export function OverviewHeading({ firstName, term, canRecord, canAddStudent }: Props) {
   return (
     <PageHeading
-      title={`Good morning, ${currentUser.firstName}`}
-      description={`Here's an overview of your school's finances for ${term}.`}
+      title={`Good morning, ${firstName}`}
+      description={term ? `Here's an overview of your school's finances for ${term}.` : `Here's an overview of your school's finances.`}
       actions={
         <>
-          <Link href="/dashboard/students" className="secondary-button">Add Student</Link>
-          <RecordPaymentButton />
+          {canAddStudent && <Link href="/dashboard/students?add=1" className="secondary-button">Add Student</Link>}
+          {canRecord && <RecordPaymentButton />}
         </>
       }
     />

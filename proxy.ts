@@ -18,8 +18,10 @@ export async function proxy(request: NextRequest) {
     },
   })
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.redirect(new URL('/', request.url))
+  // Runs on every navigation and prefetch, so it avoids a trip to Supabase when it can.
+  // Pages still check the staff record through getCurrentStaff.
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) return NextResponse.redirect(new URL('/', request.url))
   return response
 }
 

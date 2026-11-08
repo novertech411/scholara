@@ -1,22 +1,23 @@
 'use client'
 
-import { createContext, useContext, useState } from 'react'
-import { academicSessions, academicTerms } from '@/lib/data/school'
+import { createContext, useContext } from 'react'
+import { termNames, type Periods, type SessionOption } from '@/lib/types'
 
 type AcademicPeriod = {
+  /** The school's current session and term, which is what the screens show. */
   session: string
   term: string
-  setSession: (session: string) => void
-  setTerm: (term: string) => void
+  sessions: SessionOption[]
+  current: Periods['current']
 }
 
 const AcademicPeriodContext = createContext<AcademicPeriod | null>(null)
 
-/** Shares the selected academic session and term across every dashboard page. */
-export function AcademicPeriodProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = useState(academicSessions[0])
-  const [term, setTerm] = useState(academicTerms[0])
-  return <AcademicPeriodContext.Provider value={{ session, term, setSession, setTerm }}>{children}</AcademicPeriodContext.Provider>
+/** Shares the school's sessions, terms and current period across every dashboard page. */
+export function AcademicPeriodProvider({ periods, children }: { periods: Periods; children: React.ReactNode }) {
+  const { sessions, current } = periods
+  const value = { session: current?.session ?? sessions.at(-1)?.name ?? '', term: current?.term ?? termNames[0], sessions, current }
+  return <AcademicPeriodContext.Provider value={value}>{children}</AcademicPeriodContext.Provider>
 }
 
 export function useAcademicPeriod() {

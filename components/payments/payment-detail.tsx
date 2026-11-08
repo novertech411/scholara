@@ -9,17 +9,19 @@ import type { Payment, StudentRecord } from '@/lib/types'
 
 type Props = {
   payment: Payment
-  student: StudentRecord
+  student: Pick<StudentRecord, 'id' | 'name' | 'admission'>
   balance: { termFees: number; paidToDate: number; balance: number }
+  generatedBy?: string
 }
 
-export function PaymentDetail({ payment, student, balance }: Props) {
+export function PaymentDetail({ payment, student, balance, generatedBy }: Props) {
   const details: [string, React.ReactNode][] = [
     ['Receipt number', payment.receipt],
     ['Amount', naira(payment.amount)],
     ['Payment date', formatDate(payment.date)],
     ['Method', payment.method],
-    ['Reference', payment.reference],
+    ['Reference', payment.reference || '—'],
+    ...(payment.groupName ? [['Group payment', payment.groupName] as [string, string]] : []),
     ['Recorded by', payment.recordedBy],
     ['Session & term', `${payment.term}, ${payment.session}`],
   ]
@@ -33,7 +35,7 @@ export function PaymentDetail({ payment, student, balance }: Props) {
             {formatDate(payment.date)} · {payment.method} · {payment.term}, {payment.session}
           </p>
         </div>
-        <DownloadReceiptButton payment={payment} student={student} balance={balance} />
+        <DownloadReceiptButton payment={payment} student={student} balance={balance} generatedBy={generatedBy} />
       </div>
 
       <div className="profile-stats">

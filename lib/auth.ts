@@ -17,19 +17,21 @@ export type StaffUser = {
 
 /**
  * The signed-in staff member, or null. A Supabase account only counts once an admin has
- * linked it to an active `staff` row, so an account alone never grants access.
+ * linked it to an active `staff` row, so an account alone never grants access. The row is read
+ * on every request, so deactivating someone or changing their role applies straight away.
  */
 export const getCurrentStaff = cache(async (): Promise<StaffUser | null> => {
   if (!isSupabaseConfigured()) return null
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
+  const { data: auth } = await supabase.auth.getClaims()
+  const userId = auth?.claims?.sub
+  if (!userId) return null
 
   const { data } = await createAdminClient()
     .from('staff')
     .select('id, school_id, first_name, last_name, role')
-    .eq('auth_user_id', user.id)
+    .eq('auth_user_id', userId)
     .eq('is_active', true)
     .maybeSingle()
   if (!data) return null

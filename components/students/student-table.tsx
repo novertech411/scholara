@@ -8,12 +8,12 @@ const columns: Column<Student>[] = [
   { key: 'student', header: 'Student', cell: s => <PersonCell name={s.name} detail={s.admission} bold /> },
   { key: 'admission', header: 'Admission number', cell: s => s.admission },
   { key: 'class', header: 'Class', cell: s => s.className },
-  { key: 'guardian', header: 'Guardian', cell: s => s.guardian.name },
+  { key: 'guardian', header: 'Guardian', cell: s => s.guardian?.name ?? '—' },
   { key: 'fees', header: 'Total fees', cell: s => naira(s.fees) },
   { key: 'paid', header: 'Paid', cell: s => naira(s.paid) },
-  { key: 'outstanding', header: 'Outstanding', cell: s => <strong>{naira(s.fees - s.paid)}</strong> },
+  { key: 'outstanding', header: 'Outstanding', cell: s => <strong>{naira(Math.max(s.fees - s.paid, 0))}</strong> },
   { key: 'status', header: 'Status', cell: s => <span className={`status ${s.status.toLowerCase().replace(' ', '-')}`}>{s.status}</span> },
-  { key: 'action', header: '', cell: s => <Link href={`/dashboard/students/${s.id}`} className="view-button">View</Link> },
+  { key: 'action', header: '', cell: s => <Link prefetch={false} href={`/dashboard/students/${s.id}`} className="view-button">View</Link> },
 ]
 
 export function StudentTable({ students }: { students: Student[] }) {

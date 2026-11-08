@@ -1,6 +1,6 @@
 import { Edit3, Plus } from 'lucide-react'
 
-type FeePanelProps = { title: string; description: string; action: string; onAction: () => void; children: React.ReactNode }
+type FeePanelProps = { title: string; description: string; action?: string; onAction?: () => void; children: React.ReactNode }
 
 export function FeePanel({ title, description, action, onAction, children }: FeePanelProps) {
   return (
@@ -10,9 +10,11 @@ export function FeePanel({ title, description, action, onAction, children }: Fee
           <h2>{title}</h2>
           <p>{description}</p>
         </div>
-        <button className="primary-action" onClick={onAction}>
-          <Plus /> {action}
-        </button>
+        {action && (
+          <button className="primary-action" onClick={onAction}>
+            <Plus /> {action}
+          </button>
+        )}
       </div>
       {children}
     </section>

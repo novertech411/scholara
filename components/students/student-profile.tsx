@@ -9,35 +9,43 @@ import { StudentAcademicHistory } from '@/components/students/student-academic-h
 import { StudentOverview } from '@/components/students/student-overview'
 import { StudentPaymentHistory } from '@/components/students/student-payment-history'
 import { StudentSummaryCards } from '@/components/students/student-summary-cards'
-import { enrollments } from '@/lib/data/enrollments'
-import { feeAdjustments } from '@/lib/data/fee-adjustments'
-import { currentPeriod } from '@/lib/data/school'
-import { getEnrollmentHistory, getStudentFeeBreakdown, getStudentPayments } from '@/lib/student-finance'
-import type { FeeAdjustment, StudentRecord } from '@/lib/types'
+import { naira } from '@/lib/format'
+import { getEnrollmentHistory, getStudentFeeBreakdown } from '@/lib/student-finance'
+import type { StudentProfileData } from '@/lib/students/types'
+import type { FeeAdjustment } from '@/lib/types'
 import './student-profile.css'
 
-/** Summary cards + tabs. Follows the session/term picked in the top bar. */
-export function StudentProfile({ student }: { student: StudentRecord }) {
+type Props = {
+  data: StudentProfileData
+  /** Demo mode cannot save, so new adjustments live in memory until the page reloads. */
+  demo: boolean
+  canAdjust: boolean
+  viewerName?: string
+}
+
+/** Summary cards + tabs for the school's current term. Other terms are in the history tabs. */
+export function StudentProfile({ data: loaded, demo, canAdjust, viewerName }: Props) {
   const { session, term } = useAcademicPeriod()
-  // Demo mode: new adjustments live in memory only and reset on reload.
-  const [adjustments, setAdjustments] = useState<FeeAdjustment[]>(feeAdjustments)
+  const [localAdjustments, setLocalAdjustments] = useState<FeeAdjustment[]>([])
   const [adjusting, setAdjusting] = useState(false)
   const [notice, setNotice] = useState('')
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(noticeTimer.current), [])
 
-  const breakdown = useMemo(() => getStudentFeeBreakdown(student, session, term, adjustments), [student, session, term, adjustments])
-  const history = useMemo(() => getEnrollmentHistory(student, adjustments), [student, adjustments])
-  const allPayments = getStudentPayments(student.id)
+  const data = useMemo(() => ({ ...loaded, adjustments: [...loaded.adjustments, ...localAdjustments] }), [loaded, localAdjustments])
+  const { student, payments: allPayments, enrollments, sessions, current } = data
+
+  const breakdown = useMemo(() => getStudentFeeBreakdown(data, session, term), [data, session, term])
+  const history = useMemo(() => getEnrollmentHistory(data), [data])
   const termPayments = allPayments.filter(p => p.session === session && p.term === term)
   const otherPayments = allPayments.filter(p => !(p.session === session && p.term === term))
   const paid = termPayments.reduce((sum, p) => sum + p.amount, 0)
   const totalFees = breakdown?.total ?? 0
 
-  const saveAdjustment = (adjustment: FeeAdjustment) => {
-    setAdjustments(list => [...list, adjustment])
+  const onSaved = (adjustment: FeeAdjustment) => {
+    if (demo) setLocalAdjustments(list => [...list, adjustment])
     setAdjusting(false)
-    setNotice(`${adjustment.type} of ₦${adjustment.amount.toLocaleString('en-NG')} saved for ${adjustment.term}, ${adjustment.session}. Balances are updated.`)
+    setNotice(`${adjustment.type} of ${naira(adjustment.amount)} saved for ${adjustment.term}, ${adjustment.session}. Balances are updated.`)
     clearTimeout(noticeTimer.current)
     noticeTimer.current = setTimeout(() => setNotice(''), 5000)
   }
@@ -52,28 +60,31 @@ export function StudentProfile({ student }: { student: StudentRecord }) {
           {
             value: 'overview',
             label: 'Overview',
-            content: <StudentOverview student={student} breakdown={breakdown} paid={paid} session={session} term={term} onAddAdjustment={() => setAdjusting(true)} />,
+            content: <StudentOverview student={student} breakdown={breakdown} paid={paid} session={session} term={term} onAddAdjustment={canAdjust ? () => setAdjusting(true) : undefined} />,
           },
           {
             value: 'payments',
             label: 'Payment History',
-            content: <StudentPaymentHistory student={student} payments={termPayments} otherPayments={otherPayments} allPayments={allPayments} session={session} term={term} />,
+            content: <StudentPaymentHistory student={student} payments={termPayments} otherPayments={otherPayments} allPayments={allPayments} session={session} term={term} sessions={sessions} generatedBy={viewerName} />,
           },
           {
             value: 'academic',
             label: 'Academic History',
-            content: <StudentAcademicHistory history={history} currentSession={currentPeriod.session} />,
+            content: <StudentAcademicHistory history={history} currentSession={current?.session} />,
           },
         ]}
       />
       {adjusting && (
         <FeeAdjustmentModal
           student={student}
-          enrollments={enrollments.filter(e => e.studentId === student.id)}
-          session={breakdown ? session : currentPeriod.session}
+          enrollments={enrollments}
+          feeItems={data.feeItems}
+          sessions={sessions}
+          session={breakdown ? session : (current?.session ?? session)}
           term={term}
+          demo={demo}
           onClose={() => setAdjusting(false)}
-          onSave={saveAdjustment}
+          onSaved={onSaved}
         />
       )}
     </div>

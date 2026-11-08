@@ -4,7 +4,7 @@ export type EnrollmentStatus = 'Active' | 'Completed' | 'Withdrawn' | 'Transferr
 
 export type Guardian = {
   name: string
-  relationship: 'Father' | 'Mother' | 'Guardian'
+  relationship: string
   phone: string
   email?: string
   address?: string
@@ -17,7 +17,7 @@ export type StudentRecord = {
   admission: string
   className: string
   enrollmentStatus: EnrollmentStatus
-  guardian: Guardian
+  guardian: Guardian | null
 }
 
 /** A student with fee totals for the current session and term. */
@@ -42,6 +42,8 @@ export type Payment = {
   recordedBy: string
   session: string
   term: string
+  /** Set when this payment was part of a group payment. */
+  groupName?: string | null
 }
 
 export type Enrollment = {
@@ -68,6 +70,31 @@ export type FeeAdjustment = {
   session: string
   term: string
 }
+
+/** One fee charged to a student's class for one term. */
+export type FeeItem = { session: string; term: string; categoryId: string; category: string; amount: number }
+
+export const termNames = ['First Term', 'Second Term', 'Third Term'] as const
+
+export type TermOption = { id: string; name: string; startDate: string; endDate: string; isCurrent: boolean }
+
+/** A session and its terms, oldest session first. Ids are UUIDs live and names in demo mode. */
+export type SessionOption = {
+  id: string
+  name: string
+  startDate: string
+  endDate: string
+  isCurrent: boolean
+  status: 'Completed' | 'Current' | 'Upcoming'
+  terms: TermOption[]
+}
+
+export type CurrentPeriod = { session: string; term: string } | null
+
+export type Periods = { sessions: SessionOption[]; current: CurrentPeriod }
+
+/** A class as offered in a form. */
+export type ClassOption = { id: string; name: string }
 
 export type FeeCategory = { id: number; name: string; description: string; active: boolean }
 

@@ -3,7 +3,7 @@ import { EnrollmentBadge } from '@/components/students/enrollment-badge'
 import { naira } from '@/lib/format'
 import type { EnrollmentHistoryRow } from '@/lib/student-finance'
 
-export function StudentAcademicHistory({ history, currentSession }: { history: EnrollmentHistoryRow[]; currentSession: string }) {
+export function StudentAcademicHistory({ history, currentSession }: { history: EnrollmentHistoryRow[]; currentSession: string | undefined }) {
   const hasPriorArrears = (row: EnrollmentHistoryRow) => row.session !== currentSession && row.outstanding > 0
   const arrears = history.filter(hasPriorArrears).reduce((sum, row) => sum + row.outstanding, 0)
 
