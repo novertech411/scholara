@@ -10,7 +10,8 @@ import type { Payment, StudentRecord } from '@/lib/types'
 
 const ink: [number, number, number] = [32, 37, 32]
 const muted: [number, number, number] = [85, 91, 86]
-const lime: [number, number, number] = [200, 243, 106]
+const brandGreen: [number, number, number] = [9, 85, 23]
+const brandGreenLight: [number, number, number] = [232, 245, 236]
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -23,17 +24,46 @@ function saveBlob(blob: Blob, filename: string) {
 
 const safeFilePart = (value: string) => value.replace(/[^\w-]+/g, '-')
 
+function loadLogoImage(): Promise<HTMLImageElement | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const img = new window.Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = '/apple-icon.png'
+  })
+}
+
 async function newDocument(title: string, generatedBy = currentUser.name) {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const width = doc.internal.pageSize.getWidth()
 
-  doc.setFillColor(...lime)
+  doc.setFillColor(...brandGreen)
   doc.rect(0, 0, width, 8, 'F')
-  doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink)
-  doc.text(school.fullName, 48, 56)
-  doc.setFont('helvetica', 'normal').setFontSize(12).setTextColor(...muted)
-  doc.text(title, 48, 76)
+
+  const logo = await loadLogoImage()
+  if (logo) {
+    try {
+      doc.addImage(logo, 'PNG', 48, 26, 52, 52)
+      doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink)
+      doc.text(school.fullName, 110, 50)
+      doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(...muted)
+      doc.text(title, 110, 68)
+    } catch {
+      doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink)
+      doc.text(school.fullName, 48, 56)
+      doc.setFont('helvetica', 'normal').setFontSize(12).setTextColor(...muted)
+      doc.text(title, 48, 76)
+    }
+  } else {
+    doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink)
+    doc.text(school.fullName, 48, 56)
+    doc.setFont('helvetica', 'normal').setFontSize(12).setTextColor(...muted)
+    doc.text(title, 48, 76)
+  }
+
   doc.setDrawColor(229, 234, 230).line(48, 92, width - 48, 92)
 
   /** Label/value rows starting at `y`; returns the y after the last row. */
@@ -118,7 +148,7 @@ export async function downloadPaymentHistoryPdf(student: StudentRecord, payments
     foot: [['Total', '', '', '', '', ngn(total)]],
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 6, textColor: ink },
     headStyles: { fillColor: [240, 244, 242], textColor: muted, fontStyle: 'bold' },
-    footStyles: { fillColor: [243, 248, 232], textColor: ink, fontStyle: 'bold' },
+    footStyles: { fillColor: brandGreenLight, textColor: brandGreen, fontStyle: 'bold' },
     columnStyles: { 5: { halign: 'right' } },
     didDrawPage: footer,
   })
@@ -158,7 +188,7 @@ export async function downloadGroupReceiptPdf(receipt: GroupReceipt) {
     foot: [['Total amount paid', '', { content: ngn(receipt.total), styles: { halign: 'right' } }, '', '']],
     styles: { font: 'helvetica', fontSize: 10, cellPadding: 7, textColor: ink },
     headStyles: { fillColor: [240, 244, 242], textColor: muted, fontStyle: 'bold' },
-    footStyles: { fillColor: [243, 248, 232], textColor: ink, fontStyle: 'bold' },
+    footStyles: { fillColor: brandGreenLight, textColor: brandGreen, fontStyle: 'bold' },
     columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
     didDrawPage: footer,
   })

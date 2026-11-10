@@ -4,7 +4,7 @@
 .record-search .search-box input{font-size:16px;min-height:46px;padding:0;width:100%}
 .record-results{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .record-results button{width:100%;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;text-align:left;background:#f7faf8;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.record-results button:hover{background:#f3f8e8;border-color:#9dcc4d}
+.record-results button:hover{background:var(--brand-green-light,#e8f5ec);border-color:var(--brand-green,#095517)}
 .record-results span{display:flex;flex-direction:column;gap:4px;font-size:16px;min-width:0}
 .record-results small{color:var(--muted);font-size:15px}
 .record-results b{font-size:15px;white-space:nowrap}
@@ -20,7 +20,7 @@
 .record-form{display:flex;flex-direction:column;gap:14px}
 .record-form label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700}
 .record-form input,.record-form select,.record-form textarea{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;background:#fff;width:100%;font-family:inherit;outline:none}
-.record-form input:focus,.record-form select:focus,.record-form textarea:focus{border-color:#9dcc4d;box-shadow:0 0 0 3px #c8f36a55}
+.record-form input:focus,.record-form select:focus,.record-form textarea:focus{border-color:var(--brand-green,#095517);box-shadow:0 0 0 3px rgba(9, 85, 23, 0.2)}
 .record-form .money-input{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;min-height:48px}
 .record-form .money-input i{font-style:normal;font-weight:700;color:var(--muted)}
 .record-form .money-input input{border:0;box-shadow:none;padding:0;min-height:46px;font-weight:700}

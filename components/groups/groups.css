@@ -31,10 +31,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .student-picker .search-box input{font-size:16px;min-height:46px;padding:0}
 .picker-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .picker-list button{width:100%;min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;text-align:left;background:#f7faf8;border:1px solid var(--line);border-radius:10px}
-.picker-list button:hover:not(:disabled){background:#f3f8e8;border-color:#9dcc4d}
+.picker-list button:hover:not(:disabled){background:var(--brand-green-light,#e8f5ec);border-color:var(--brand-green,#095517)}
 .picker-list span{display:flex;flex-direction:column;gap:4px;font-size:16px;min-width:0}
 .picker-list small{color:var(--muted);font-size:16px}
-.picker-list svg{width:20px;flex:none;color:#56752e}
+.picker-list svg{width:20px;flex:none;color:var(--brand-green,#095517)}
 .picker-empty{margin:14px 0 0;color:var(--muted);font-size:16px;line-height:1.4}
 .card>.picker-empty:first-child{margin-top:0}
 
@@ -45,7 +45,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .group-pay .secondary-button svg{width:16px}
 .pay-total{display:flex;flex-direction:column;gap:10px;font-size:18px;font-weight:700}
 .money-input{display:flex;align-items:center;gap:8px;border:1px solid #cfd8d1;border-radius:8px;background:#fff;padding:0 12px;min-height:48px}
-.money-input:focus-within{border-color:#9dcc4d;box-shadow:0 0 0 3px #c8f36a55}
+.money-input:focus-within{border-color:var(--brand-green,#095517);box-shadow:0 0 0 3px rgba(9, 85, 23, 0.2)}
 .money-input i{font-style:normal;font-weight:700;color:var(--muted)}
 .money-input input{border:0;outline:0;background:transparent;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:700;text-align:right}
 .money-input.large{min-height:64px}

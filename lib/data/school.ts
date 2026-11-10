@@ -1,7 +1,7 @@
 export const school = {
   name: 'Northbridge',
   fullName: 'Northbridge Preparatory School',
-  tagline: 'Preparatory School',
+  tagline: 'Raising nobles, making leaders.',
 }
 
 export const currentUser = {
