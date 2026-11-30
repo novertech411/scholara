@@ -10,15 +10,15 @@ Status: `todo` · `prompt ready` (sent to Gemini) · `review` (Gemini finished, 
 | ID | Task | Status | Notes |
 |---|---|---|---|
 | T-01 | Commit the bursaries, filter bar and group screens work | done | Local commit only, not pushed |
-| T-02 | Login shows the real reason it failed | prompt ready | Prompt in chat, 2026-11-30 |
-| T-03 | Go live on the new Supabase project | todo | Checklist below. Needs T-02 reviewed first |
+| T-02 | Login shows the real reason it failed | done | Gemini implemented, Claude reviewed |
+| T-03 | Go live on the new Supabase project | review | Pushed 2026-11-30; check the live site |
 
 ### T-03 go-live checklist
 - [x] New Supabase project `rsepzijuzjqqnfkfcbdx` has migrations 001–005 and the seed
 - [x] Owner login (bella, Super Admin) linked to the school
 - [ ] Tested locally: record a payment, create a group and pay for it, give a bursary
-- [ ] Vercel → Settings → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` set to the new project (Production)
-- [ ] `CRON_SECRET` is set on Vercel
+- [x] Vercel → Settings → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` set to the new project (Production)
+- [x] `CRON_SECRET` is set on Vercel
 - [ ] Supabase → Authentication → URL Configuration: Site URL is the Vercel address
 - [ ] Push `main` (deploys), then log in on the live site and repeat the local tests
 - [ ] Decide later: remove the seed's sample staff (Grace, Tunde, Amina) and sample students before real use
@@ -40,7 +40,8 @@ Status: `todo` · `prompt ready` (sent to Gemini) · `review` (Gemini finished, 
 ## Done
 | ID | Date | What | Commit |
 |---|---|---|---|
-| T-01 | 2026-11-30 | Bursaries, filter bar, group screens, migrations 004–005 | see `git log` |
+| T-01 | 2026-11-30 | Bursaries, filter bar, group screens, migrations 004–005 | `1294b34` |
+| T-02 | 2026-11-30 | Login error messages by cause (Gemini) | see `git log` |
 
 ## Decisions
 - 2026-11-30: Live moves to the new Supabase project `rsepzijuzjqqnfkfcbdx`. The old project is no longer used.
