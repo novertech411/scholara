@@ -24,6 +24,9 @@ export type EnrollmentStatusDb = 'active' | 'completed' | 'withdrawn' | 'transfe
 export type AdmissionType = 'new' | 'transfer' | 'promoted' | 'repeated'
 export type AdjustmentTypeDb = 'scholarship' | 'sibling_discount' | 'bursary' | 'other'
 export type PaymentMethodDb = 'bank_transfer' | 'bank_deposit'
+export type BursaryModeDb = 'percentage' | 'fixed'
+export type BursaryAppliesToDb = 'all_fees' | 'specific_items'
+export type BursarySourceDb = 'individual' | 'group'
 
 type Table<Row, Insert, Update> = {
   Row: Row
@@ -458,6 +461,10 @@ export type Database = {
           recorded_by: string
           created_at: string
           request_id: string | null
+          original_fees: number | null
+          bursary_name: string | null
+          bursary_discount: number | null
+          discounted_fees: number | null
         },
         {
           id?: string
@@ -474,6 +481,10 @@ export type Database = {
           recorded_by: string
           created_at?: string
           request_id?: string | null
+          original_fees?: number | null
+          bursary_name?: string | null
+          bursary_discount?: number | null
+          discounted_fees?: number | null
         },
         {
           id?: string
@@ -567,6 +578,63 @@ export type Database = {
           amount: number
           balance_before: number
           balance_after: number
+        },
+        never,
+        never
+      >
+      bursary_types: Table<
+        {
+          id: string
+          school_id: string
+          name: string
+          discount_mode: BursaryModeDb
+          discount_value: number
+          applies_to: BursaryAppliesToDb
+          applicable_fee_items: string[] | null
+          color: string
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        },
+        never,
+        never
+      >
+      student_bursaries: Table<
+        {
+          id: string
+          student_id: string
+          bursary_type_id: string
+          assigned_by: string | null
+          source: BursarySourceDb
+          assigned_at: string
+        },
+        never,
+        never
+      >
+      payment_group_bursary: Table<
+        {
+          id: string
+          group_id: string
+          bursary_type_id: string
+          assigned_by: string | null
+          assigned_at: string
+        },
+        never,
+        never
+      >
+      term_bursaries: Table<
+        {
+          id: string
+          student_id: string
+          session_id: string
+          term_id: string
+          bursary_type_id: string | null
+          name: string
+          discount_mode: BursaryModeDb
+          discount_value: number
+          applies_to: BursaryAppliesToDb
+          applicable_fee_items: string[] | null
+          updated_at: string
         },
         never,
         never

@@ -6,14 +6,18 @@ import type { StaffRole } from '@/lib/supabase/database.types'
  */
 export type GroupPermission = 'viewGroups' | 'createGroups' | 'editGroups' | 'deleteGroups' | 'manageMembers' | 'makePayments'
 
-/** Outside groups: recording money, student records, discounts, and the fee setup itself. */
-export type SchoolPermission = 'recordPayments' | 'manageStudents' | 'addAdjustments' | 'manageFeeStructure'
+/**
+ * Outside groups: recording money, student records, discounts, and the fee setup itself.
+ * `manageBursaryTypes` creates, edits and deletes bursary types; `assignBursaries` gives
+ * and removes a student's bursary. A group's bursary is a group setting (`editGroups`).
+ */
+export type SchoolPermission = 'recordPayments' | 'manageStudents' | 'addAdjustments' | 'manageFeeStructure' | 'manageBursaryTypes' | 'assignBursaries'
 
 export type Permission = GroupPermission | SchoolPermission
 
 const permissions: Record<StaffRole, Permission[]> = {
-  administrator: ['viewGroups', 'createGroups', 'editGroups', 'deleteGroups', 'manageMembers', 'makePayments', 'recordPayments', 'manageStudents', 'addAdjustments', 'manageFeeStructure'],
-  accountant: ['viewGroups', 'createGroups', 'manageMembers', 'makePayments', 'recordPayments', 'manageStudents', 'addAdjustments'],
+  administrator: ['viewGroups', 'createGroups', 'editGroups', 'deleteGroups', 'manageMembers', 'makePayments', 'recordPayments', 'manageStudents', 'addAdjustments', 'manageFeeStructure', 'manageBursaryTypes', 'assignBursaries'],
+  accountant: ['viewGroups', 'createGroups', 'manageMembers', 'makePayments', 'recordPayments', 'manageStudents', 'addAdjustments', 'assignBursaries'],
   proprietor: ['viewGroups'],
 }
 

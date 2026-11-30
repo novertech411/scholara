@@ -1,5 +1,5 @@
 import { currentUser, school } from '@/lib/data/school'
-import { formatDate, ngn, todayIso } from '@/lib/format'
+import { formatDate, formatDateTime, ngn, todayIso } from '@/lib/format'
 import type { GroupReceipt } from '@/lib/groups/types'
 import type { Payment, StudentRecord } from '@/lib/types'
 
@@ -193,7 +193,7 @@ export async function downloadGroupReceiptPdf(receipt: GroupReceipt) {
     didDrawPage: footer,
   })
 
-  doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...ink).text(`Recorded by: ${receipt.recordedBy}`, 48, lastTableY(doc) + 28)
+  doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...ink).text(`Recorded by: ${receipt.recordedBy}, ${formatDateTime(receipt.recordedAt)}`, 48, lastTableY(doc) + 28)
   doc.save(`Group-receipt-${safeFilePart(receipt.reference)}.pdf`)
 }
 

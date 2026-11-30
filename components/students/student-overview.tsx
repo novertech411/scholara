@@ -15,9 +15,11 @@ type Props = {
   term: string
   /** Omit to hide the button, for roles that cannot add adjustments. */
   onAddAdjustment?: () => void
+  /** Shown first in the side column, e.g. the bursary card. */
+  aside?: React.ReactNode
 }
 
-export function StudentOverview({ student, breakdown, paid, session, term, onAddAdjustment }: Props) {
+export function StudentOverview({ student, breakdown, paid, session, term, onAddAdjustment, aside }: Props) {
   const { guardian } = student
   const guardianRows: [string, string | undefined][] = guardian
     ? [
@@ -48,6 +50,7 @@ export function StudentOverview({ student, breakdown, paid, session, term, onAdd
         </Card>
       </div>
       <div className="profile-column">
+        {aside}
         <Card title="Payment Progress" description={`${term}, ${session}`}>
           <PaymentProgress paid={paid} total={breakdown?.total ?? 0} />
         </Card>
@@ -76,7 +79,7 @@ function FeeBreakdownTable({ breakdown }: { breakdown: FeeBreakdown }) {
     ? [
         { key: 'item', header: 'Fee Item', cell: r => r.item },
         { key: 'standard', header: 'Standard Amount', cell: r => nairaOrDash(r.standard) },
-        { key: 'adjustment', header: 'Adjustment', cell: r => (r.adjustment ? `${nairaDiscount(r.adjustment)} (${r.adjustmentLabel})` : '—') },
+        { key: 'adjustment', header: 'Adjustment', cell: r => (r.adjustment ? `${nairaDiscount(r.adjustment)}${r.adjustmentLabel ? ` (${r.adjustmentLabel})` : ''}` : '—') },
         { key: 'pays', header: 'Student Pays', cell: r => (r.pays < 0 ? nairaDiscount(-r.pays) : naira(r.pays)) },
       ]
     : [
@@ -88,5 +91,5 @@ function FeeBreakdownTable({ breakdown }: { breakdown: FeeBreakdown }) {
     ? [<strong key="l">Total</strong>, <strong key="s">{naira(standardTotal)}</strong>, <strong key="a">{nairaDiscount(adjustmentTotal)}</strong>, <strong key="t">{naira(total)}</strong>]
     : [<strong key="l">Total</strong>, <strong key="t">{naira(total)}</strong>]
 
-  return <DataTable className="fit-table" columns={columns} rows={rows} getRowKey={r => r.item} footer={footer} />
+  return <DataTable className="fit-table wrap-table" columns={columns} rows={rows} getRowKey={r => r.item} footer={footer} />
 }

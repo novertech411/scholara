@@ -20,6 +20,13 @@ export const initials = (name: string) =>
     .map(part => part[0])
     .join('')
 
+/** An ISO timestamp as the school's local date and time, e.g. 18 Sep 2026, 2:05 pm. */
+export const formatDateTime = (iso: string) => {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(new Date(iso))
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? ''
+  return `${formatDate(`${get('year')}-${get('month')}-${get('day')}`)}, ${get('hour')}:${get('minute')} ${get('dayPeriod').toLowerCase()}`
+}
+
 /** Currency for PDFs: the built-in PDF fonts have no ₦ glyph, so use the ISO code. */
 export const ngn = (value: number) => `NGN ${value.toLocaleString('en-NG')}`
 

@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { toBursaryTag } from '@/lib/bursaries/queries'
 import { methodLabels } from '@/lib/group-payments'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { AcademicPeriod, AvailableStudent, GroupDetail, GroupPaymentSummary, GroupReceipt, GroupSummary } from '@/lib/groups/types'
@@ -33,6 +34,7 @@ export async function listGroups(schoolId: string): Promise<{ period: AcademicPe
       description: g.description,
       memberCount: Number(g.member_count),
       totalOutstanding: Number(g.total_outstanding),
+      bursary: toBursaryTag(g.bursary),
     })),
   }
 }
@@ -52,6 +54,7 @@ export async function getGroup(schoolId: string, groupId: string): Promise<Group
     period: data.period,
     totalOutstanding: Number(data.total_outstanding),
     payments: data.payments.map(toPaymentSummary),
+    bursary: toBursaryTag(data.bursary),
     members: data.members.map((m: any) => ({
       studentId: m.student_id,
       name: m.student_name,
@@ -60,6 +63,10 @@ export async function getGroup(schoolId: string, groupId: string): Promise<Group
       fees: Number(m.fees),
       paid: Number(m.paid),
       outstanding: Number(m.outstanding),
+      standardFees: Number(m.standard_fees),
+      termBursary: m.term_bursary_name ? { name: m.term_bursary_name, mode: m.term_bursary_mode, value: Number(m.term_bursary_value) } : null,
+      bursaryDiscount: Number(m.bursary_discount),
+      bursary: toBursaryTag(m.bursary),
     })),
   }
 }
@@ -91,6 +98,7 @@ export async function getGroupReceipt(schoolId: string, paymentId: string): Prom
     session: data.session,
     term: data.term,
     recordedBy: data.recorded_by_name,
+    recordedAt: data.created_at,
     allocations: data.allocations.map((a: any) => ({
       studentId: a.student_id,
       name: a.student_name,

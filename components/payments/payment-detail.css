@@ -4,3 +4,12 @@
 .payment-detail .card-heading h3{font-size:18px}
 .payment-detail .card-heading p,.payment-detail .progress-text{font-size:16px;color:var(--muted)}
 .detail-link{margin-top:16px;text-decoration:none}
+.receipt-actions{display:flex;gap:10px;flex-wrap:wrap}
+.receipt-actions svg{width:16px}
+@media (max-width:640px){.receipt-actions>*{flex:1 1 100%}.receipt-actions button{width:100%}}
+@media print{
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{position:absolute;left:0;top:0;width:100%;padding:16px}
+  .print-area .no-print,.print-area .no-print *{display:none}
+}

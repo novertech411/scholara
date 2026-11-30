@@ -1,16 +1,22 @@
-import { Plus } from 'lucide-react'
-import { EmptyState } from '@/components/shared/empty-state'
+import { BursarySettings } from '@/components/bursaries/bursary-settings'
 import { PageHeading } from '@/components/shared/page-heading'
+import { requireStaffOrDemo } from '@/lib/auth'
+import { getDemoBursaryTypes, getDemoFeeItemOptions, listBursaryTypes, listFeeItemOptions } from '@/lib/bursaries/queries'
+import { staffCan } from '@/lib/permissions'
+import '@/components/groups/groups.css'
+import '@/components/students/student-profile.css'
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const staff = await requireStaffOrDemo()
+  const canManage = staffCan(staff, 'manageBursaryTypes')
+  const [types, feeItems] = staff
+    ? await Promise.all([listBursaryTypes(staff.schoolId), canManage ? listFeeItemOptions(staff.schoolId) : []])
+    : [getDemoBursaryTypes(), getDemoFeeItemOptions()]
+
   return (
     <section className="page-section">
-      <PageHeading
-        title="Settings"
-        description="This workspace is ready for your school finance workflow."
-        actions={<button className="primary-button"><Plus /> Create new</button>}
-      />
-      <EmptyState title="Settings workspace" description="Configure this area using the same connected school finance records." />
+      <PageHeading title="Settings" description="School-wide setup for fees and discounts." />
+      <BursarySettings types={types} feeItems={feeItems} canManage={canManage} />
     </section>
   )
 }

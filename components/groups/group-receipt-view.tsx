@@ -2,8 +2,9 @@ import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { DownloadGroupReceiptButton } from '@/components/groups/download-group-receipt-button'
 import { Card } from '@/components/shared/card'
+import { PrintButton } from '@/components/shared/print-button'
 import { DataTable, type Column } from '@/components/shared/data-table'
-import { formatDate, naira } from '@/lib/format'
+import { formatDate, formatDateTime, naira } from '@/lib/format'
 import type { GroupReceipt } from '@/lib/groups/types'
 
 type Allocation = GroupReceipt['allocations'][number]
@@ -28,14 +29,17 @@ export function GroupReceiptView({ receipt, justRecorded }: { receipt: GroupRece
   ]
 
   return (
-    <div className="payment-detail">
-      {justRecorded && <div className="profile-notice" role="status"><Check /> Payment recorded. Every student's balance has been updated.</div>}
+    <div className="payment-detail print-area">
+      {justRecorded && <div className="profile-notice no-print" role="status"><Check /> Payment recorded. Every student's balance has been updated.</div>}
       <div className="detail-header">
         <div>
           <h2>{receipt.groupName}</h2>
           <p>Group receipt {receipt.reference}</p>
         </div>
-        <DownloadGroupReceiptButton receipt={receipt} />
+        <div className="receipt-actions no-print">
+          <PrintButton />
+          <DownloadGroupReceiptButton receipt={receipt} />
+        </div>
       </div>
 
       <Card title="Payment details" className="group-section">
@@ -51,7 +55,7 @@ export function GroupReceiptView({ receipt, justRecorded }: { receipt: GroupRece
 
       <Card title="Breakdown by student" className="group-section">
         <DataTable className="totals-inline" columns={columns} rows={receipt.allocations} getRowKey={a => a.studentId} footer={['Total amount paid', '', <strong key="total">{naira(receipt.total)}</strong>, '', '']} />
-        <p className="receipt-recorded">Recorded by <strong>{receipt.recordedBy}</strong></p>
+        <p className="receipt-recorded">Recorded by <strong>{receipt.recordedBy}</strong> on {formatDateTime(receipt.recordedAt)}</p>
       </Card>
     </div>
   )

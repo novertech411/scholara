@@ -62,7 +62,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .allocation-sum.is-off strong{color:#9a3324}
 .group-form-grid label{font-size:16px}
 .group-form-grid input,.group-form-grid select{min-height:48px;font-size:16px;font-weight:400;color:var(--ink);width:100%}
-.pay-submit{display:flex;justify-content:flex-end}
+.pay-submit{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .pay-submit .primary-button{min-height:56px;padding:10px 28px}
 .confirm-breakdown{list-style:none;margin:18px 0 0;padding:0}
 .confirm-breakdown li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
@@ -79,4 +79,26 @@ button:disabled{opacity:.6;cursor:not-allowed}
   .row-actions{width:100%;justify-content:space-between}
   .row-actions .primary-button{flex:1}
   .group-name-cell{max-width:none;text-align:right}
+}
+.group-search .search-box{max-width:440px;min-height:48px}
+.group-search .search-box input{font-size:16px;min-height:46px;padding:0}
+.filter-summary{margin:0 0 12px;color:var(--muted);font-size:16px}
+.pay-steps{list-style:none;display:flex;gap:8px;margin:0;padding:0;counter-reset:none}
+.pay-steps li{flex:1 1 0;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:16px;font-weight:600}
+.pay-steps li span{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:99px;background:#eef2ef;font-weight:800;color:var(--ink)}
+.pay-steps li span svg{width:16px}
+.pay-steps li.current{border-color:var(--brand-green);color:var(--ink);font-weight:800}
+.pay-steps li.current span{background:var(--brand-green);color:#fff}
+.pay-steps li.done span{background:var(--brand-green-light);color:var(--brand-green)}
+.discount-text{color:#0f6b2a;font-weight:700}
+.discount-text small{color:var(--muted);font-weight:600;font-size:14px}
+.pay-submit .secondary-button{min-height:56px}
+@media (max-width:640px){
+  .pay-steps li{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:16px;line-height:1.2;padding:8px 4px}
+  .pay-steps li:not(.current){color:var(--muted)}
+  /* The step's buttons stay in reach at the bottom of the screen. */
+  .group-pay .pay-submit{position:sticky;bottom:0;z-index:2;margin:0 -14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);flex-wrap:nowrap}
+  .group-pay .pay-submit>*{flex:1 1 0;width:auto}
+  .group-pay .pay-submit .primary-button{flex:2 1 0}
+  .discount-text small{font-size:16px}
 }

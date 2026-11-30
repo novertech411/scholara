@@ -1,5 +1,5 @@
 import { CreateGroupButton } from '@/components/groups/create-group-button'
-import { GroupTable } from '@/components/groups/group-table'
+import { GroupsList } from '@/components/groups/groups-list'
 import { GroupsSetupNotice } from '@/components/groups/groups-setup-notice'
 import { Card } from '@/components/shared/card'
 import { PageHeading } from '@/components/shared/page-heading'
@@ -25,7 +25,7 @@ export default async function GroupsPage() {
         actions={canCreate ? <CreateGroupButton /> : undefined}
       />
       {groups.length ? (
-        <GroupTable groups={groups} canPay={can(staff.role, 'makePayments')} />
+        <GroupsList groups={groups} canPay={can(staff.role, 'makePayments')} />
       ) : (
         <Card><p className="picker-empty">No groups yet.{canCreate ? ' Use Create Group to add the first one.' : ' A Super Admin can create the first one.'}</p></Card>
       )}

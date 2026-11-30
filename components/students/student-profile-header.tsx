@@ -1,20 +1,22 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { BursaryTag } from '@/components/bursaries/bursary-tag'
 import { RecordPaymentButton } from '@/components/payments/record-payment-button'
 import { EditStudentButton } from '@/components/students/edit-student-button'
 import { EnrollmentBadge } from '@/components/students/enrollment-badge'
 import type { StudentFormValues } from '@/lib/students/types'
-import type { ClassOption, StudentRecord } from '@/lib/types'
+import type { BursaryTag as Bursary, ClassOption, StudentRecord } from '@/lib/types'
 
 type Props = {
   student: StudentRecord
   form: StudentFormValues
   classes: ClassOption[]
+  bursary: Bursary | null
   canRecord: boolean
   canEdit: boolean
 }
 
-export function StudentProfileHeader({ student, form, classes, canRecord, canEdit }: Props) {
+export function StudentProfileHeader({ student, form, classes, bursary, canRecord, canEdit }: Props) {
   return (
     <>
       <Link href="/dashboard/students" className="back-link">
@@ -29,6 +31,7 @@ export function StudentProfileHeader({ student, form, classes, canRecord, canEdi
             <span>{student.className}</span>
             <span aria-hidden="true">·</span>
             <EnrollmentBadge status={student.enrollmentStatus} />
+            {bursary && <BursaryTag bursary={bursary} />}
           </div>
         </div>
         <div className="profile-actions">

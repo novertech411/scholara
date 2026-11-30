@@ -5,7 +5,16 @@ import { formatDate, naira } from '@/lib/format'
 import type { Payment } from '@/lib/types'
 
 const allColumns: (Column<Payment> & { full?: boolean })[] = [
-  { key: 'receipt', header: 'Receipt number', cell: p => <strong>{p.receipt}</strong> },
+  {
+    key: 'receipt',
+    header: 'Receipt number',
+    cell: p => (
+      <span className="receipt-cell">
+        <strong>{p.receipt}</strong>
+        {p.groupName && <span className="badge upcoming-badge" title={`Part of a payment for ${p.groupName}`}>Group</span>}
+      </span>
+    ),
+  },
   { key: 'student', header: 'Student', cell: p => <PersonCell name={p.student} detail={p.admission} /> },
   { key: 'class', header: 'Class', cell: p => p.className },
   { key: 'amount', header: 'Amount', cell: p => <strong>{naira(p.amount)}</strong> },

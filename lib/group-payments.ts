@@ -55,6 +55,20 @@ export function distributeProportionally(total: number, balances: number[]): num
   return shares.map(s => fromKobo(s.share))
 }
 
+/**
+ * Shares what is left of `total`, after the amounts typed by hand (`typed[i]` true), between
+ * the other students in proportion to what they owe. Typed amounts are kept as they are;
+ * an invalid typed amount (null) counts as zero. If the typed amounts already use up the
+ * total, the others get nothing and the form reports the difference.
+ */
+export function shareRemainder(total: number, balances: number[], amounts: (number | null)[], typed: boolean[]): number[] {
+  const typedSum = amounts.reduce<number>((sum, amount, i) => (typed[i] ? sum + toKobo(amount ?? 0) : sum), 0)
+  const left = Math.max(toKobo(total) - typedSum, 0)
+  const others = balances.map((_, i) => i).filter(i => !typed[i])
+  const shares = distributeProportionally(fromKobo(left), others.map(i => balances[i]))
+  return amounts.map((amount, i) => (typed[i] ? (amount ?? 0) : shares[others.indexOf(i)]))
+}
+
 export type AllocationProblem = { kind: 'total' } | { kind: 'too-high' } | { kind: 'over-balance'; index: number } | { kind: 'invalid'; index: number } | { kind: 'mismatch'; difference: number } | null
 
 /** The first thing stopping this payment from being saved, or null if it is ready. */

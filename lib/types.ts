@@ -25,6 +25,40 @@ export type Student = StudentRecord & {
   fees: number
   paid: number
   status: PaymentStatus
+  /** The student's bursary right now, for the tag. */
+  bursary?: BursaryTag | null
+  groupName?: string | null
+}
+
+export type BursaryMode = 'percentage' | 'fixed'
+
+export type BursaryAppliesTo = 'all_fees' | 'specific_items'
+
+/** A student's or group's bursary as it stands now. */
+export type BursaryTag = {
+  typeId: string
+  name: string
+  mode: BursaryMode
+  /** 50 means 50% for a percentage, ₦50 for a fixed amount. */
+  value: number
+  color: string
+  /** `group` when inherited from the student's payment group. */
+  source: 'individual' | 'group'
+}
+
+/**
+ * The bursary as it applied in one term. Each term keeps its own copy, so removing or
+ * editing a bursary never changes a term already billed. `itemIds` are fee category ids
+ * (names in demo mode), used only when `appliesTo` is `specific_items`.
+ */
+export type TermBursary = {
+  session: string
+  term: string
+  name: string
+  mode: BursaryMode
+  value: number
+  appliesTo: BursaryAppliesTo
+  itemIds: string[]
 }
 
 export type Payment = {

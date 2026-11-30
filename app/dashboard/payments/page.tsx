@@ -2,18 +2,23 @@ import { Suspense } from 'react'
 import { GroupPaymentTable } from '@/components/groups/group-payment-table'
 import { GroupTable } from '@/components/groups/group-table'
 import { GroupsSetupNotice } from '@/components/groups/groups-setup-notice'
-import { PaymentTable } from '@/components/payments/payment-table'
+import { PaymentsView } from '@/components/payments/payments-view'
 import { RecordPaymentButton } from '@/components/payments/record-payment-button'
 import { Card } from '@/components/shared/card'
 import { PageHeading } from '@/components/shared/page-heading'
 import { PageSkeleton } from '@/components/shared/page-skeleton'
-import { Pagination } from '@/components/shared/pagination'
 import { Tabs } from '@/components/shared/tabs'
 import { requireStaffOrDemo, type StaffUser } from '@/lib/auth'
+import { getDemoBursaryTypes, listBursaryTypes } from '@/lib/bursaries/queries'
 import { listGroupPayments, listGroups } from '@/lib/groups/queries'
 import { listDemoPayments } from '@/lib/payments/demo'
 import { listPayments } from '@/lib/payments/queries'
+import { readPaymentFilters } from '@/lib/payments/types'
+import { getDemoPeriods, getPeriods } from '@/lib/periods'
 import { can, staffCan } from '@/lib/permissions'
+import { demoClassOptions } from '@/lib/students/demo'
+import { listClassOptions } from '@/lib/students/queries'
+import type { Periods } from '@/lib/types'
 import '@/components/students/student-profile.css'
 import '@/components/groups/groups.css'
 
@@ -44,17 +49,26 @@ async function GroupPanel({ staff }: { staff: StaffUser | null }) {
   )
 }
 
-export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ tab?: string; page?: string }> }) {
-  const [{ tab, page: pageText }, staff] = await Promise.all([searchParams, requireStaffOrDemo()])
-  const page = Math.max(Number.parseInt(pageText ?? '', 10) || 1, 1)
-  const payments = staff ? await listPayments(staff.schoolId, page) : listDemoPayments(page)
+/** Newest session first, each followed by its terms. */
+const periodOptions = ({ sessions }: Periods) =>
+  [...sessions].reverse().filter(s => s.status !== 'Upcoming').flatMap(s => [
+    { value: `s:${s.id}`, label: `${s.name}, all terms` },
+    ...s.terms.map(t => ({ value: `t:${t.id}`, label: `${t.name}, ${s.name}` })),
+  ])
+
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const [params, staff] = await Promise.all([searchParams, requireStaffOrDemo()])
+  const filters = readPaymentFilters(params)
+  const [payments, classes, bursaryTypes, periods] = staff
+    ? await Promise.all([listPayments(staff.schoolId, filters), listClassOptions(staff.schoolId), listBursaryTypes(staff.schoolId), getPeriods(staff.schoolId)])
+    : [listDemoPayments(filters), demoClassOptions, getDemoBursaryTypes(), getDemoPeriods()]
 
   return (
     <section className="page-section">
       <PageHeading title="Payments" description="Every fee payment recorded by your team." />
       <Tabs
         label="Payment type"
-        defaultValue={tab === 'group' ? 'group' : 'individual'}
+        defaultValue={params.tab === 'group' ? 'group' : 'individual'}
         items={[
           {
             value: 'individual',
@@ -62,8 +76,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             content: (
               <>
                 {staffCan(staff, 'recordPayments') && <div className="tab-actions"><RecordPaymentButton /></div>}
-                {payments.rows.length ? <PaymentTable payments={payments.rows} /> : <Card><p className="picker-empty">No payments recorded yet.</p></Card>}
-                <Pagination page={payments.page} pageSize={payments.pageSize} total={payments.total} href={p => `/dashboard/payments?page=${p}`} />
+                <PaymentsView
+                  data={payments}
+                  filters={filters}
+                  classes={classes.map(c => ({ value: c.name, label: c.name }))}
+                  bursaryTypes={bursaryTypes.map(t => ({ value: t.id, label: t.name }))}
+                  periods={periodOptions(periods)}
+                />
               </>
             ),
           },

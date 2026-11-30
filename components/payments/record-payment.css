@@ -38,3 +38,6 @@
   .record-receipt{position:absolute;left:0;top:0;width:100%;margin:0;padding:24px}
   .record-receipt .receipt-school{display:block;font-size:20px;font-weight:800;margin-bottom:16px}
 }
+.record-lines li.subtotal{font-weight:700}
+.record-lines li.discount span:last-child{color:#0f6b2a;font-weight:700}
+@media (max-width:820px){.record-lines li{font-size:16px}}

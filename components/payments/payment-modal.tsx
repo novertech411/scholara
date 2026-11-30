@@ -11,12 +11,47 @@ import { formatDate, naira, todayIso } from '@/lib/format'
 import { methodValues, parseAmount } from '@/lib/group-payments'
 import { getPaymentContext, recordPayment, searchStudentsForPayment } from '@/lib/payments/actions'
 import type { PaymentContext, PaymentReceipt } from '@/lib/payments/types'
+import type { FeeBreakdown } from '@/lib/student-finance'
 import { useDebouncedSearch } from '@/lib/use-debounced-search'
 import './record-payment.css'
 
 type Step = 'find' | 'details' | 'confirm' | 'receipt'
 
 const steps: [Step, string][] = [['find', 'Find student'], ['details', 'Payment details'], ['confirm', 'Confirm']]
+
+/**
+ * The term's bill: each fee at its standard amount, then the original total, the bursary
+ * and any other discounts, and what is due after them.
+ */
+function BillLines({ breakdown, paid, outstanding }: { breakdown: FeeBreakdown; paid: number; outstanding: number }) {
+  const items = breakdown.rows.filter(row => row.kind === 'item')
+  const bursary = breakdown.bursary
+  const otherDiscounts = breakdown.adjustmentTotal - (bursary?.amount ?? 0)
+  return (
+    <ul className="record-lines">
+      {items.map(row => (
+        <li key={row.item}><span>{row.item}</span><span>{naira(row.standard)}</span></li>
+      ))}
+      {breakdown.hasAdjustments || bursary ? (
+        <>
+          <li className="subtotal"><span>Original fees</span><span>{naira(breakdown.standardTotal)}</span></li>
+          {bursary && (
+            <li className="discount">
+              <span>Bursary · {bursary.name} ({bursary.discount})</span>
+              <span>-{naira(bursary.amount)}</span>
+            </li>
+          )}
+          {otherDiscounts > 0 && <li className="discount"><span>Other fee adjustments</span><span>-{naira(otherDiscounts)}</span></li>}
+          <li className="subtotal"><span>Amount due after discounts</span><span>{naira(breakdown.total)}</span></li>
+        </>
+      ) : (
+        <li className="subtotal"><span>Total fees</span><span>{naira(breakdown.total)}</span></li>
+      )}
+      <li><span>Already paid</span><span>{naira(paid)}</span></li>
+      <li className="total"><span>Outstanding</span><span>{naira(outstanding)}</span></li>
+    </ul>
+  )
+}
 
 /** `studentId` skips the search, for use on a student's own profile. */
 export function PaymentModal({ studentId, onClose }: { studentId?: string; onClose: () => void }) {
@@ -223,19 +258,7 @@ export function PaymentModal({ studentId, onClose }: { studentId?: string; onClo
               {!studentId && <button type="button" className="secondary-button" onClick={() => { setStep('find'); setContext(null); setAmount(''); setFieldError('') }}>Change</button>}
             </div>
 
-            {context.breakdown && (
-              <ul className="record-lines">
-                {context.breakdown.rows.map(row => (
-                  <li key={row.item}>
-                    <span>{row.item}{row.adjustment ? ` (after ${naira(row.adjustment)} discount)` : ''}</span>
-                    <span>{row.pays < 0 ? `-${naira(-row.pays)}` : naira(row.pays)}</span>
-                  </li>
-                ))}
-                <li><span>Total fees</span><span>{naira(context.breakdown.total)}</span></li>
-                <li><span>Already paid</span><span>{naira(context.paid)}</span></li>
-                <li className="total"><span>Outstanding</span><span>{naira(outstanding)}</span></li>
-              </ul>
-            )}
+            {context.breakdown && <BillLines breakdown={context.breakdown} paid={context.paid} outstanding={outstanding} />}
 
             {outstanding <= 0 ? (
               <p className="record-hint" role="status">{context.breakdown ? `${context.student.name} has nothing left to pay this term.` : `${context.student.name} is not in a class this session, so no fees are due.`}</p>

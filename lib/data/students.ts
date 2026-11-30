@@ -2,7 +2,8 @@ import type { Student } from '@/lib/types'
 
 /**
  * Mock students. `fees` and `paid` are this term's figures (2026/2027 First Term):
- * fees = class fees minus adjustments, paid = sum of this term's payments in payments.ts.
+ * fees = class fees minus adjustments and bursaries (bursaries.ts), paid = sum of this
+ * term's payments in payments.ts.
  */
 export const students: Student[] = [
   {
@@ -17,7 +18,7 @@ export const students: Student[] = [
   },
   {
     id: '3', name: 'Chiamaka Eze', admission: 'NPS/24/027', className: 'JSS 1', enrollmentStatus: 'Active',
-    fees: 85000, paid: 0, status: 'Unpaid',
+    fees: 60000, paid: 0, status: 'Unpaid',
     guardian: { name: 'Ifeanyi Eze', relationship: 'Father', phone: '+234 802 778 3310', address: '7 Ogui Road, Enugu' },
   },
   {

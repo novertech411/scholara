@@ -2,6 +2,9 @@ import 'server-only'
 
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
+import { listBursaryTypes, toBursaryTag } from '@/lib/bursaries/queries'
+import type { FilterOption } from '@/lib/bursaries/types'
+import { isUuid } from '@/lib/groups/queries'
 import { listStudentPayments, studentSearchFilter } from '@/lib/payments/queries'
 import { getPeriods } from '@/lib/periods'
 import { getPaymentStatus } from '@/lib/student-finance'
@@ -62,34 +65,62 @@ async function primaryGuardians(studentIds: string[]): Promise<Map<string, Guard
   return found
 }
 
+/** Payment groups for the Students filter. */
+async function listGroupOptions(schoolId: string): Promise<FilterOption[]> {
+  const { data, error } = await createAdminClient().from('payment_groups').select('id, name').eq('school_id', schoolId).order('name')
+  if (error) throw new Error(`payment_groups failed: ${error.message}`)
+  return data.map(g => ({ value: g.id, label: g.name }))
+}
+
+/** PostgREST order for each sort on the Students page. Every one ends on a unique column, so pages never overlap. */
+const studentOrders: Record<string, { column: string; ascending: boolean }[]> = {
+  name: [{ column: 'student_name', ascending: true }],
+  name_desc: [{ column: 'student_name', ascending: false }],
+  owing_desc: [{ column: 'outstanding', ascending: false }, { column: 'student_name', ascending: true }],
+  owing_asc: [{ column: 'outstanding', ascending: true }, { column: 'student_name', ascending: true }],
+  class: [{ column: 'class_order', ascending: true }, { column: 'student_name', ascending: true }],
+}
+
 export async function listStudents(schoolId: string, filters: StudentFilters): Promise<StudentPage> {
   const [{ current, sessions }, classes] = await Promise.all([getPeriods(schoolId), listClassOptions(schoolId)])
   const session = sessions.find(s => s.name === current?.session)
   const term = session?.terms.find(t => t.name === current?.term)
 
   let query = createAdminClient().rpc(
-    'term_student_balances',
+    'student_list_rows',
     { p_school: schoolId, p_session: session?.id ?? null, p_term: term?.id ?? null },
     { count: 'exact' },
   )
   const search = studentSearchFilter(filters.q.slice(0, 100))
   if (search) query = query.or(search)
   if (filters.className) query = query.eq('class_name', filters.className)
+  if (filters.bursary === 'with') query = isUuid(filters.bursaryType) ? query.eq('bursary_type_id', filters.bursaryType) : query.not('bursary_type_id', 'is', null)
+  if (filters.bursary === 'without') query = query.is('bursary_type_id', null)
+  if (isUuid(filters.group)) query = query.eq('group_id', filters.group)
   if (filters.status === 'fully_paid') query = query.eq('outstanding', 0).gt('fees', 0)
   if (filters.status === 'partially_paid') query = query.gt('paid', 0).gt('outstanding', 0)
   if (filters.status === 'unpaid') query = query.eq('paid', 0)
 
+  for (const { column, ascending } of studentOrders[filters.sort] ?? studentOrders.name) query = query.order(column, { ascending, nullsFirst: false })
   const from = (filters.page - 1) * STUDENT_PAGE_SIZE
-  const { data, error, count } = await query.order('student_name').order('student_id').range(from, from + STUDENT_PAGE_SIZE - 1)
-  if (error) throw new Error(`term_student_balances failed: ${error.message}`)
+  const [{ data, error, count }, bursaryTypes, groups] = await Promise.all([
+    query.order('student_id').range(from, from + STUDENT_PAGE_SIZE - 1),
+    listBursaryTypes(schoolId),
+    listGroupOptions(schoolId),
+  ])
+  if (error) throw new Error(`student_list_rows failed: ${error.message}`)
 
   const rows = data as any[]
   const guardians = await primaryGuardians(rows.map(r => r.student_id))
+  const unfiltered = !filters.q.trim() && !filters.className && !filters.bursary && !filters.group && !filters.status
   return {
     total: count ?? 0,
+    allTotal: rows.length ? Number(rows[0].all_count) : unfiltered ? (count ?? 0) : null,
     page: filters.page,
     pageSize: STUDENT_PAGE_SIZE,
     classes,
+    bursaryTypes: bursaryTypes.map(t => ({ value: t.id, label: t.name })),
+    groups,
     rows: rows.map(r => {
       const fees = Number(r.fees)
       const paid = Number(r.paid)
@@ -103,6 +134,10 @@ export async function listStudents(schoolId: string, filters: StudentFilters): P
         fees,
         paid,
         status: getPaymentStatus(fees, paid),
+        bursary: r.bursary_type_id
+          ? { typeId: r.bursary_type_id, name: r.bursary_name, mode: r.bursary_mode, value: Number(r.bursary_value), color: r.bursary_color, source: r.bursary_source }
+          : null,
+        groupName: r.group_name,
       }
     }),
   }
@@ -143,6 +178,17 @@ export const getStudentProfile = cache(async (schoolId: string, studentId: strin
       session: a.session_name,
       term: a.term_name,
     })),
+    termBursaries: data.term_bursaries.map((b: any) => ({
+      session: b.session_name,
+      term: b.term_name,
+      name: b.name,
+      mode: b.discount_mode,
+      value: Number(b.discount_value),
+      appliesTo: b.applies_to,
+      itemIds: b.applicable_fee_items,
+    })),
+    bursary: toBursaryTag(data.bursary),
+    group: data.group,
     payments,
     sessions,
     current,
